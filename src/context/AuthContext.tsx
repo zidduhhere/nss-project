@@ -1,5 +1,6 @@
 import { FormFields } from "@/types/StudentFormSchema";
 import supabase from "@/services/supabase";
+import { AuthLoginError, parseSupabaseAuthError } from "@/services/errors";
 import { Session } from "@supabase/supabase-js";
 import { useContext, useState, createContext, PropsWithChildren, useEffect } from "react";
 import { AuthContextType, RoleResult } from "./authContextTypes";
@@ -130,16 +131,24 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     async function signInUser(email: string, password: string): Promise<RoleResult> {
         try {
             setLoading(true);
-            const { data } = await supabase.auth.signInWithPassword({ email, password });
+            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+            // If Supabase returned an auth error, parse it into a typed AuthLoginError
+            // so the UI can display a specific, actionable message.
+            if (error) {
+                throw parseSupabaseAuthError(error);
+            }
 
             //User ID is extracted from the session object.
             const userId = data.session?.user.id;
 
             //Check if userId is null or undefined and throw an error if it is.
             if (!userId) {
-                console.log("No user ID found in session");
-                throw new Error('Authentication failed. User doesn\'t exist.');
-               
+                throw new AuthLoginError(
+                    'Authentication failed. No session was created.',
+                    'AUTH_UNKNOWN',
+                    'Please try again or contact support.'
+                );
             }
 
             //The session is set which is accessible to the entire app via context.
@@ -151,26 +160,37 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
             // If session refresh failed, sign out and throw error
             if (newRes.error || !newRes.data.session) {
                 await supabase.auth.signOut();
-                throw new Error('User role not found. Contact admin.');
+                throw new AuthLoginError(
+                    'Your account has no role assigned.',
+                    'ROLE_NOT_ASSIGNED',
+                    'Contact the NSS admin to have your account configured.'
+                );
             }
 
             setSession(newRes.data.session);
 
-            //Extract the roke from the profiles table
-            //unit_id is not null for the units
-           const {data: role} = await supabase.from("profiles").select("role, unit_id, certificate_type, allowed_colleges, created_by").eq("id", userId).single();
+            //Extract the role from the profiles table
+            const { data: role } = await supabase
+                .from("profiles")
+                .select("role, unit_id, certificate_type, allowed_colleges, created_by")
+                .eq("id", userId)
+                .single();
 
-            
             //assign the role to the state variable by checking the unit condition
-            if(role) {
+            if (role) {
                 setRole(buildRoleResult(role));
-            }
-            else {
+            } else {
                 setRole(null);
             }
-            
+
             //Throws an error if role is null or undefined
-            if (!role) throw new Error('Role evaluation failed');
+            if (!role) {
+                throw new AuthLoginError(
+                    'Your account has no role assigned.',
+                    'ROLE_NOT_ASSIGNED',
+                    'Contact the NSS admin to have your account configured.'
+                );
+            }
 
             return role;
 

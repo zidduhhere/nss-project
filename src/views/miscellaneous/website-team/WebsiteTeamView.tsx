@@ -13,9 +13,9 @@ export default function WebsiteTeamView() {
             primaryColor: 'nss',
             accentColor: 'blue',
             description: 'Architecting some hooks and components and some kunj kunj karyams',
-            github: 'https://github.com/abialif',
+            github: 'https://github.com/zidduhhere',
             linkedin: 'https://linkedin.com/in/abialif',
-            email: 'mailto:abialif@example.com',
+            email: 'mailto:abi.alif@acetvm.com',
         },
         {
             name: 'Aleena Jaison',
