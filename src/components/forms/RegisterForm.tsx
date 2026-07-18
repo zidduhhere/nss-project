@@ -32,14 +32,11 @@ export default function RegisterForm() {
       console.log("Signing up user")
       const result = await signUpUser(data)
       console.log(result);
-      
-      // Check the result directly instead of the session state
+
+      // Show pending-review confirmation — do NOT navigate to dashboard
+      // since the account needs faculty approval before it is active.
       if (result?.session?.user) {
         setShowSuccessModal(true);
-        setTimeout(() => {
-          setShowSuccessModal(false);
-          navigate('/dashboard/student');
-        }, 1000);
       }
     }
     catch (error: any) {
@@ -54,11 +51,14 @@ export default function RegisterForm() {
     <div className="w-full font-isans max-w-2xl mx-auto">
 
 
-      {
-        showSuccessModal && <SuccessModal
-          title='Success'
-          message="Account created successfully!" />
-      }
+      {showSuccessModal && <SuccessModal
+          title='Registration Submitted'
+          message="Your registration has been received. A faculty coordinator will review your details and complete your enrolment. You'll be notified once your account is approved."
+          onClose={() => {
+            setShowSuccessModal(false);
+            navigate('/login');
+          }}
+        />}
       {/* Header */}
       <div className="text-center mb-8">
         <div className="mx-auto h-24 w-24 p-[3px] bg-gradient-to-r from-nss-400 to-nss-600 rounded-full mb-8">
