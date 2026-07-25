@@ -94,113 +94,151 @@ export const volunteerService = {
       );
     }
 
-    // Upload photo
-    let photoUrl = null;
-    if (data.photo instanceof File) {
-      const photoFileName = `${Date.now()}_${sanitizeFileName(data.photo.name)}_user_${userId}`;
-      const { error: photoError } = await supabase.storage
-        .from("volunteer-photos")
-        .upload(photoFileName, data.photo);
+    // Track uploaded files so we can clean them up if a later step fails
+    let photoFileName: string | null = null;
+    let signatureFileName: string | null = null;
 
-      if (photoError) {
-        throw new ServiceError(
-          photoError.message || "Failed to upload photo",
-          "STORAGE_ERROR"
-        );
+    try {
+      // Upload photo
+      let photoUrl = null;
+      if (data.photo instanceof File) {
+        photoFileName = `${Date.now()}_${sanitizeFileName(data.photo.name)}_user_${userId}`;
+        const { error: photoError } = await supabase.storage
+          .from("volunteer-photos")
+          .upload(photoFileName, data.photo);
+
+        if (photoError) {
+          photoFileName = null; // upload didn't actually succeed, nothing to clean up
+          throw new ServiceError(
+            photoError.message || "Failed to upload photo",
+            "STORAGE_ERROR"
+          );
+        }
+
+        const { data: photoUrlData } = supabase.storage
+          .from("volunteer-photos")
+          .getPublicUrl(photoFileName);
+        photoUrl = photoUrlData.publicUrl;
       }
 
-      const { data: photoUrlData } = supabase.storage
-        .from("volunteer-photos")
-        .getPublicUrl(photoFileName);
-      photoUrl = photoUrlData.publicUrl;
-    }
+      // Upload signature
+      let signatureUrl = null;
+      if (data.signature instanceof File) {
+        signatureFileName = `${Date.now()}_${sanitizeFileName(data.signature.name)}_user_${userId}`;
+        const { error: signatureError } = await supabase.storage
+          .from("volunteer-signatures")
+          .upload(signatureFileName, data.signature);
 
-    // Upload signature
-    let signatureUrl = null;
-    if (data.signature instanceof File) {
-      const signatureFileName = `${Date.now()}_${sanitizeFileName(data.signature.name)}_user_${userId}`;
-      const { error: signatureError } = await supabase.storage
-        .from("volunteer-signatures")
-        .upload(signatureFileName, data.signature);
+        if (signatureError) {
+          signatureFileName = null;
+          throw new ServiceError(
+            signatureError.message || "Failed to upload signature",
+            "STORAGE_ERROR"
+          );
+        }
 
-      if (signatureError) {
-        throw new ServiceError(
-          signatureError.message || "Failed to upload signature",
-          "STORAGE_ERROR"
-        );
+        const { data: signatureUrlData } = supabase.storage
+          .from("volunteer-signatures")
+          .getPublicUrl(signatureFileName);
+        signatureUrl = signatureUrlData.publicUrl;
       }
 
-      const { data: signatureUrlData } = supabase.storage
-        .from("volunteer-signatures")
-        .getPublicUrl(signatureFileName);
-      signatureUrl = signatureUrlData.publicUrl;
-    }
+      // Resolve unit_number → unit_id
+      let unitId = null;
+      const unitNumber = data.unit;
+      if (unitNumber) {
+        const { data: unitData, error: unitError } = await supabase
+          .from("nss_units")
+          .select("id")
+          .eq("unit_number", unitNumber)
+          .single();
+        if (unitError)
+          handleSupabaseError(unitError, "Failed to resolve unit");
+        if (unitData) unitId = unitData.id;
+      }
 
-    // Resolve unit_number → unit_id
-    let unitId = null;
-    const unitNumber = data.unit;
-    if (unitNumber) {
-      const { data: unitData, error: unitError } = await supabase
-        .from("nss_units")
-        .select("id")
-        .eq("unit_number", unitNumber)
+      // Resolve course display string ("CODE - Name") → course_id.
+      // Matches the exact formatting used in useVolunteerRegistration.getCollegeCourses.
+      let courseId = null;
+      if (data.course) {
+        const collegeId = await volunteerService.getCollegeId(userId);
+        if (collegeId) {
+          const { data: courseRows, error: coursesError } = await supabase
+            .from("courses")
+            .select("id, name, code")
+            .eq("college_id", collegeId);
+          if (coursesError)
+            handleSupabaseError(coursesError, "Failed to resolve course");
+          const matched = (courseRows || []).find(
+            (c) => `${c.code} - ${c.name}` === data.course
+          );
+          if (matched) courseId = matched.id;
+        }
+      }
+
+      const volunteerData = {
+        student_id: userId,
+        unit_id: unitId,
+        course_id: courseId,
+        admission_year: data.admissionYear,
+        valid_from_year: null,
+        valid_to_year: null,
+        ktu_id: data.ktuId,
+        full_name: data.name,
+        status: "pending",
+        semester: data.semester,
+        course: data.course,
+        unit_number: unitNumber,
+        enroll_no: null,
+        gender: data.gender.toLowerCase(),
+        dob: data.dob,
+        whatsapp_number: data.whatsappNumber,
+        contact_number: data.contactNumber,
+        religion: data.religion,
+        community: data.community,
+        blood_group: data.bloodGroup,
+        height: data.height ? parseFloat(data.height) : null,
+        weight: data.weight ? parseFloat(data.weight) : null,
+        district: data.district,
+        taluk: data.taluk,
+        village: data.village,
+        pincode: data.pincode,
+        parent_name: data.parent,
+        parent_contact_number: data.parentContact,
+        permanent_address: data.permanentAddress,
+        current_address: data.permanentAddress,
+        photo_url: photoUrl,
+        signature_url: signatureUrl,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        languages_known: data.languagesKnown || [],
+        area_of_interest: data.areaOfInterest || null,
+        hobbies: data.hobbies || null,
+        prior_experience: data.priorExperience || null,
+        cultural_talents: data.culturalTalents || null,
+        camp_interest: data.campInterest || null,
+      };
+
+      const { data: volunteer, error: insertError } = await supabase
+        .from("volunteers")
+        .insert(volunteerData)
+        .select()
         .single();
-      if (unitError)
-        handleSupabaseError(unitError, "Failed to resolve unit");
-      if (unitData) unitId = unitData.id;
+
+      if (insertError) handleSupabaseError(insertError, "Failed to register volunteer");
+
+      return { success: true, message: "Volunteer registered successfully", data: volunteer };
+    } catch (err) {
+      // Clean up any files that were uploaded before the failure, so we
+      // don't leave orphaned PII images with no owning volunteer row.
+      if (photoFileName) {
+        await supabase.storage.from("volunteer-photos").remove([photoFileName]).catch(() => {});
+      }
+      if (signatureFileName) {
+        await supabase.storage.from("volunteer-signatures").remove([signatureFileName]).catch(() => {});
+      }
+      throw err;
     }
-
-    const volunteerData = {
-      student_id: userId,
-      unit_id: unitId,
-      admission_year: data.admissionYear,
-      valid_from_year: null,
-      valid_to_year: null,
-      ktu_id: data.ktuId,
-      full_name: data.name,
-      status: "pending",
-      semester: data.semester,
-      course: data.course,
-      unit_number: unitNumber,
-      enroll_no: null,
-      gender: data.gender.toLowerCase(),
-      dob: data.dob,
-      whatsapp_number: data.whatsappNumber,
-      contact_number: data.contactNumber,
-      religion: data.religion,
-      community: data.community,
-      blood_group: data.bloodGroup,
-      height: data.height ? parseFloat(data.height) : null,
-      weight: data.weight ? parseFloat(data.weight) : null,
-      district: data.district,
-      taluk: data.taluk,
-      village: data.village,
-      pincode: data.pincode,
-      parent_name: data.parent,
-      parent_contact_number: data.parentContact,
-      permanent_address: data.permanentAddress,
-      current_address: data.permanentAddress,
-      photo_url: photoUrl,
-      signature_url: signatureUrl,
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-      languages_known: data.languagesKnown || [],
-      area_of_interest: data.areaOfInterest || null,
-      hobbies: data.hobbies || null,
-      prior_experience: data.priorExperience || null,
-      cultural_talents: data.culturalTalents || null,
-      camp_interest: data.campInterest || null,
-    };
-
-    const { data: volunteer, error: insertError } = await supabase
-      .from("volunteers")
-      .insert(volunteerData)
-      .select()
-      .single();
-
-    if (insertError) handleSupabaseError(insertError, "Failed to register volunteer");
-
-    return { success: true, message: "Volunteer registered successfully", data: volunteer };
   },
 
   // ── CRUD (used by all roles) ─────────────────────────────────

@@ -44,10 +44,10 @@ export const useVolunteerRegistration = () => {
       return response;
     } catch (err: any) {
       if (err instanceof Error) {
-        if (err.message.includes("volunteers_student_id_key")) {
+        if (err.message.includes("ux_volunteers_student_id")) {
           console.error(err);
           setError("You have already registered as a volunteer.");
-        } else if (err.message.includes("volunteers_ktu_id_key")) {
+        } else if (err.message.includes("ux_volunteers_ktu_id")) {
           setError("A volunteer with this KTU ID already exists.");
         } else {
           setError(err.message);

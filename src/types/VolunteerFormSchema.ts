@@ -25,7 +25,7 @@ export const VolunteerSchema = z.object({
   semester: z.enum(semesters, "Semester is required"),
   course: nonEmptyString("Course"),
   admissionYear: z.number("Admission year is required")
-    .min(2010, "Admission year is required")
+    .min(2010, "Admission year must be 2010 or later")
     .max(new Date().getFullYear(), "Admission year cannot be in the future"),
   ktuId: nonEmptyString("KTU ID"),
   gender: z.enum(genders, "Gender is required")
@@ -46,8 +46,12 @@ export const VolunteerSchema = z.object({
   pincode: nonEmptyString("Pincode").refine((val) => val.length === 6, {
     message: "Pincode must be 6 digits"
   }),
-  height: nonEmptyString("Height"),
-  weight: nonEmptyString("Weight"),
+  height: nonEmptyString("Height")
+    .refine((val) => !isNaN(Number(val)), { message: "Height must be a valid number" })
+    .refine((val) => Number(val) > 0 && Number(val) <= 300, { message: "Height must be between 1 and 300 cm" }),
+  weight: nonEmptyString("Weight")
+    .refine((val) => !isNaN(Number(val)), { message: "Weight must be a valid number" })
+    .refine((val) => Number(val) > 0 && Number(val) <= 500, { message: "Weight must be between 1 and 500 kg" }),
   district: z.enum(getAllDistricts(), "District is required")
     .refine((val) => val !== "" as any, "District is required"),
   taluk: nonEmptyString("Taluk"),

@@ -10,18 +10,18 @@ const taluks: Record<string, string[]> = {
   Pathanamthitta: ["Adoor", "Konni", "Kozhencherry", "Ranni"],
   Alappuzha: ["Ambalappuzha", "Chengannur", "Cherthala", "Kuttanad"],
   Kottayam: ["Changanassery", "Kanjirappally", "Meenachil", "Vaikom"],
-  Idukki: ["Devikulam", "Idukki", "Peerumedu", "Thodupuzha"],
-  Ernakulam: ["Aluva", "Kochi", "Muvattupuzha", "Perumbavoor"],
+  Idukki: ["Devikulam", "Idukki", "Peerumade", "Thodupuzha", "Udumbanchola"],
+  Ernakulam: ["Aluva", "Kanayannor", "Kochi", "Muvattupuzha", "Perumbavoor"],
   Thrissur: ["Chalakkudy", "Kodungallur", "Mukundapuram", "Thrissur"],
   Palakkad: ["Alathur", "Chittur", "Ottapalam", "Palakkad"],
   Malappuram: ["Ernad", "Nilambur", "Perinthalmanna", "Tirur"],
-  Kozhikode: ["Kozhikode", "Vatakara", "Thamarassery", "Kunnabmangalam"],
+  Kozhikode: ["Kozhikode", "Vatakara", "Thamarassery", "Kunnamangalam"],
   Wayanad: ["Mananthavady", "Sulthan Bathery", "Vythiri"],
   Kannur: ["Kannur", "Taliparamba", "Thalassery", "Iritty", "Payyannur"],
-  Kasargode: [
+  Kasaragod: [
     "Hosdurg",
     "Kanhangad",
-    "Manjeshwaram",
+    "Manjeswaram",
     "Kasaragod",
     "Vellarikkundu",
   ],
@@ -32,7 +32,7 @@ const taluks: Record<string, string[]> = {
 // Villages by district and taluk
 const villagesByDistrictAndTaluk: Record<string, Record<string, string[]>> = {
   Thiruvananthapuram: {
-    THIRUVANANTHAPRUAM: [
+    THIRUVANANTHAPURAM: [
       "ANDOORKONAM",
       "ATTIPRA",
       "CHERUVAKKAL",
@@ -1095,9 +1095,14 @@ const villagesByDistrictAndTaluk: Record<string, Record<string, string[]>> = {
       "VENGAPPALLY",
     ],
   },
+  // TODO: Data quality issue — Taliparamba/Thalassery/Iritty/Payyannur below
+  // are byte-identical placeholder lists (not real per-taluk village data),
+  // and KANNUR's own list is just the taluk names, not villages. Needs
+  // real village data sourced per taluk. Keys were uppercased 2026-07-25 so
+  // the dropdown at least populates; the values themselves are still wrong.
   Kannur: {
-    Kannur: ["Kannur", "Taliparamba", "Thalassery", "Iritty", "Payyannur"],
-    Taliparamba: [
+    KANNUR: ["Kannur", "Taliparamba", "Thalassery", "Iritty", "Payyannur"],
+    TALIPARAMBA: [
       "ANJALIKKADAVU",
       "ARANGOTTUKARA",
       "CHERUVATHUR",
@@ -1178,7 +1183,7 @@ const villagesByDistrictAndTaluk: Record<string, Record<string, string[]>> = {
       "VIMALA PADINJARU",
       "VIMALA VADAKKEKARA",
     ],
-    Thalassery: [
+    THALASSERY: [
       "ANJALIKKADAVU",
       "ARANGOTTUKARA",
       "CHERUVATHUR",
@@ -1259,7 +1264,7 @@ const villagesByDistrictAndTaluk: Record<string, Record<string, string[]>> = {
       "VIMALA PADINJARU",
       "VIMALA VADAKKEKARA",
     ],
-    Iritty: [
+    IRITTY: [
       "ANJALIKKADAVU",
       "ARANGOTTUKARA",
       "CHERUVATHUR",
@@ -1340,7 +1345,7 @@ const villagesByDistrictAndTaluk: Record<string, Record<string, string[]>> = {
       "VIMALA PADINJARU",
       "VIMALA VADAKKEKARA",
     ],
-    Payyannur: [
+    PAYYANNUR: [
       "ANJALIKKADAVU",
       "ARANGOTTUKARA",
       "CHERUVATHUR",
@@ -1422,7 +1427,7 @@ const villagesByDistrictAndTaluk: Record<string, Record<string, string[]>> = {
       "VIMALA VADAKKEKARA",
     ],
   },
-  Kasargode: {
+  Kasaragod: {
     KASARAGOD: [
       "NETTANIGE",
       "ADHUR",
@@ -1581,7 +1586,7 @@ export const getAllDistricts = (): string[] => {
   "Kozhikode",
   "Wayanad",
   "Kannur",
-  "Kasargode",
+  "Kasaragod",
   ]
 };
 
