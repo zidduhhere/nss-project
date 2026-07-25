@@ -273,7 +273,6 @@ const villagesByDistrictAndTaluk: Record<string, Record<string, string[]>> = {
       "KAINAKARY",
       "CHAMPAKULAM",
       "MUTTAR",
-      "NEELAMPEROOR",
       "PULINKUNNU",
       "RAMANKARY",
       "THALAVADY",
