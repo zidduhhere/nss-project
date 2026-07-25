@@ -44,6 +44,7 @@ const DashboardNavigation = ({ mode }: DashboardNavigationProps) => {
             return [
                 { name: 'Dashboard', path: '/dashboard/unit', tourId: 'nav-dashboard' },
                 { name: 'Volunteers', path: '/dashboard/unit/volunteer', tourId: 'nav-volunteers' },
+                { name: 'Students', path: '/dashboard/unit/students', tourId: 'nav-students' },
                 { name: 'Submissions', path: '/dashboard/unit/submissions', tourId: 'nav-submissions' },
                 { name: 'Activities', path: '/dashboard/unit/activities', tourId: 'nav-activities' },
             ];

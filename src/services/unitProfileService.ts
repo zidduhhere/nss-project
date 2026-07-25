@@ -3,6 +3,17 @@ import { UnitProfile, UnitProfileWithCollege, UnitProfileUpdate, UnitStats } fro
 import { ServiceError, handleSupabaseError } from "@/services/errors";
 import { courseSchema } from "@/services/validationSchemas";
 
+export interface CollegeStudent {
+  id: string;
+  full_name: string | null;
+  email: string;
+  ktu_id: string | null;
+  mobile: string | null;
+  created_at: string;
+  unit_id: string | null;
+}
+
+
 export const unitProfileService = {
   getUnitProfile: async (unitId: string): Promise<UnitProfileWithCollege> => {
     const { data, error } = await supabase
@@ -145,5 +156,30 @@ export const unitProfileService = {
   deleteCourse: async (courseId: string): Promise<void> => {
     const { error } = await supabase.from("courses").delete().eq("id", courseId);
     if (error) handleSupabaseError(error, "Failed to delete course");
+  },
+
+  /**
+   * Fetch all student profiles whose college_id matches this unit's college_id.
+   * Used to show "students at my college who have created an account".
+   */
+  getCollegeStudents: async (
+    collegeId: string,
+    search?: string
+  ): Promise<CollegeStudent[]> => {
+    let query = supabase
+      .from("profiles")
+      .select("id, full_name, email, ktu_id, mobile, created_at, unit_id")
+      .eq("college_id", collegeId)
+      .eq("role", "student")
+      .order("created_at", { ascending: false });
+
+    if (search) {
+      const s = search.replace(/'/g, "''");
+      query = query.or(`full_name.ilike.%${s}%,ktu_id.ilike.%${s}%,email.ilike.%${s}%`);
+    }
+
+    const { data, error } = await query;
+    if (error) handleSupabaseError(error, "Failed to fetch college students");
+    return (data || []) as CollegeStudent[];
   },
 };

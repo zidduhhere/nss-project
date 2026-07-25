@@ -19,6 +19,7 @@ const UnitProfile = lazy(() => import('@/views/dashboard/unit/UnitProfile'));
 const UnitVolunteers = lazy(() => import('@/views/dashboard/unit/UnitVolunteers'));
 const UnitSubmissions = lazy(() => import('@/views/dashboard/unit/UnitSubmissions'));
 const UnitActivity = lazy(() => import('@/views/dashboard/unit/UnitActivity'));
+const UnitStudents = lazy(() => import('@/views/dashboard/unit/UnitStudents'));
 const NotFoundView = lazy(() => import('../views/miscellaneous/not-found/NotFoundView'));
 const UnauthorizedView = lazy(() => import('../views/miscellaneous/unauthorized/UnauthorizedView'));
 const AdminLoginView = lazy(() => import('@/views/auth/admin/AdminLogin'));
@@ -68,6 +69,7 @@ export const appRoutes: AppRoute[] = [
     { path: '/dashboard/unit', component: UnitDashboard, protected: true, roles: ['unit'] },
     { path: '/dashboard/unit/profile', component: UnitProfile, protected: true, roles: ['unit'] },
     { path: '/dashboard/unit/volunteer', component: UnitVolunteers, protected: true, roles: ['unit'] },
+    { path: '/dashboard/unit/students', component: UnitStudents, protected: true, roles: ['unit'] },
     { path: '/dashboard/unit/submissions', component: UnitSubmissions, protected: true, roles: ['unit'] },
     { path: '/dashboard/unit/activities', component: UnitActivity, protected: true, roles: ['unit'] },
     { path: '/dashboard/unit/activities/create', component: CreateActivity, protected: true, roles: ['unit'] },

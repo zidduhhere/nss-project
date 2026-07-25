@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { unitProfileService } from "@/services/unitProfileService";
+import { unitProfileService, CollegeStudent } from "@/services/unitProfileService";
 import {
   UnitProfileWithCollege,
   UnitProfileUpdate,
@@ -77,6 +77,9 @@ export function useUnitProfile(unitId: string) {
   const [error, setError] = useState<string | null>(null);
   const [courses, setCourses] = useState<any[]>([]);
   const [isLoadingCourses, setIsLoadingCourses] = useState(false);
+  const [collegeStudents, setCollegeStudents] = useState<CollegeStudent[]>([]);
+  const [isLoadingStudents, setIsLoadingStudents] = useState(false);
+  const [studentsError, setStudentsError] = useState<string | null>(null);
 
   /**
    * Fetch unit profile data
@@ -259,6 +262,30 @@ export function useUnitProfile(unitId: string) {
     }
   }, [profile?.college_id, fetchCourses]);
 
+  /**
+   * Fetch student profiles from the same college as this unit
+   */
+  const fetchCollegeStudents = useCallback(async (search?: string) => {
+    if (!profile?.college_id) return;
+    try {
+      setIsLoadingStudents(true);
+      setStudentsError(null);
+      const data = await unitProfileService.getCollegeStudents(profile.college_id, search);
+      setCollegeStudents(data);
+    } catch (err: any) {
+      setStudentsError(err.message || 'Failed to fetch students');
+    } finally {
+      setIsLoadingStudents(false);
+    }
+  }, [profile?.college_id]);
+
+  // Load students when college is known
+  useEffect(() => {
+    if (profile?.college_id) {
+      fetchCollegeStudents();
+    }
+  }, [profile?.college_id, fetchCollegeStudents]);
+
   return {
     profile,
     stats,
@@ -274,5 +301,9 @@ export function useUnitProfile(unitId: string) {
     fetchCourses,
     addCourse,
     deleteCourse,
+    collegeStudents,
+    isLoadingStudents,
+    studentsError,
+    fetchCollegeStudents,
   };
 }
