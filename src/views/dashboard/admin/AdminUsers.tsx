@@ -422,24 +422,45 @@ const AdminUsers = () => {
                   )}
 
                   {selectedUser.role === 'unit' && (
-                    <button
-                      onClick={async () => {
-                        try {
-                          await demoteUnit(selectedUser.id);
-                        } catch (err) {
-                          console.error('Demotion failed:', err);
-                        }
-                      }}
-                      disabled={isUpdating}
-                      className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50 font-medium"
-                    >
-                      {isUpdating ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <ArrowDown className="size-4" />
-                      )}
-                      <span>Demote to Student</span>
-                    </button>
+                    <>
+                      <button
+                        onClick={async () => {
+                          const confirm = window.confirm(`Are you sure you want to reset this unit's login to the default (unit${selectedUser.unit_number}@nss.com)?`);
+                          if (!confirm) return;
+                          try {
+                            await adminService.resetUnitLogin(selectedUser.id, selectedUser.unit_number || '');
+                            alert('Unit login has been successfully reset to default.');
+                          } catch (err: any) {
+                            console.error('Reset failed:', err);
+                            alert(err.message || 'Failed to reset unit login');
+                          }
+                        }}
+                        disabled={isUpdating}
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50 font-medium"
+                      >
+                        <RefreshCw className="size-4" />
+                        <span>Reset Login</span>
+                      </button>
+
+                      <button
+                        onClick={async () => {
+                          try {
+                            await demoteUnit(selectedUser.id);
+                          } catch (err) {
+                            console.error('Demotion failed:', err);
+                          }
+                        }}
+                        disabled={isUpdating}
+                        className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors disabled:opacity-50 font-medium"
+                      >
+                        {isUpdating ? (
+                          <Loader2 className="size-4 animate-spin" />
+                        ) : (
+                          <ArrowDown className="size-4" />
+                        )}
+                        <span>Demote to Student</span>
+                      </button>
+                    </>
                   )}
 
                   <button

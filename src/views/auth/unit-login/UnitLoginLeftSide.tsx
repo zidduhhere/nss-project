@@ -88,6 +88,16 @@ export default function UnitLoginLeftSide() {
                             showPasswordToggle
                             disabled={isLoading}
                         />
+                        
+                        <div className="flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => navigate('/forgot-password')}
+                                className="text-sm text-nss-600 hover:text-nss-700 font-medium"
+                            >
+                                Forgot Password?
+                            </button>
+                        </div>
                     </div>
                     
                     <FilledButton

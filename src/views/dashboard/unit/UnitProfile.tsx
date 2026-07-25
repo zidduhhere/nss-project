@@ -29,6 +29,7 @@ import { UseAuthContext } from '@/context/AuthContext';
 import { UnitProfileUpdate } from '@/types/UnitProfile';
 import ErrorPop from '@/components/common/ErrorPop';
 import SuccessModal from '@/components/common/SuccessModal';
+import ConfirmModal from '@/components/common/ConfirmModal';
 import { Badge } from '@/components/shadcn/badge';
 
 const InfoItem = ({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: string }) => (
@@ -67,6 +68,7 @@ export default function UnitProfile({ }: UnitProfileProps) {
         updateProfile,
         refreshProfile,
         resetPassword,
+        updateAuthEmail,
     } = useUnitProfile(unitId || '');
 
     const [isEditing, setIsEditing] = useState(false);
@@ -75,6 +77,11 @@ export default function UnitProfile({ }: UnitProfileProps) {
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [resetLoading, setResetLoading] = useState(false);
     const [resetError, setResetError] = useState<string | null>(null);
+
+    // Email update state
+    const [newAuthEmail, setNewAuthEmail] = useState('');
+    const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+    const [isEmailUpdating, setIsEmailUpdating] = useState(false);
 
     useEffect(() => {
         if (profile && !isEditing) {
@@ -118,21 +125,41 @@ export default function UnitProfile({ }: UnitProfileProps) {
     };
 
     const handlePasswordReset = async () => {
-        if (!profile?.po_email) {
-            alert('Email address not found in profile');
-            return;
-        }
-        const confirmed = confirm(`Send password reset link to ${profile.po_email}?`);
+        const confirmed = confirm(`Send password reset link to your authentication email?`);
         if (!confirmed) return;
         try {
             setResetLoading(true);
             setResetError(null);
             await resetPassword();
-            alert(`Password reset link sent to ${profile.po_email}. Please check your email.`);
+            alert(`Password reset link sent to your authentication email. Please check your email.`);
         } catch (err: any) {
             setResetError(err.message || 'Failed to send reset email');
         } finally {
             setResetLoading(false);
+        }
+    };
+
+    const handleUpdateEmailClick = () => {
+        if (!newAuthEmail) {
+            setResetError('Please enter a valid email address');
+            return;
+        }
+        setIsEmailModalOpen(true);
+    };
+
+    const confirmUpdateEmail = async () => {
+        try {
+            setIsEmailUpdating(true);
+            setResetError(null);
+            await updateAuthEmail(newAuthEmail);
+            setSuccessMessage('Authentication email updated successfully! Next time you log in, use your new email.');
+            setIsEmailModalOpen(false);
+            setNewAuthEmail('');
+        } catch (err: any) {
+            setResetError(err.message || 'Failed to update authentication email. Make sure it is unique.');
+            setIsEmailModalOpen(false);
+        } finally {
+            setIsEmailUpdating(false);
         }
     };
 
@@ -379,24 +406,66 @@ export default function UnitProfile({ }: UnitProfileProps) {
                                 <KeyRound className="size-5 text-nss-500" />
                                 Security
                             </h3>
-                            <Button
-                                onClick={handlePasswordReset}
-                                disabled={resetLoading}
-                                className="w-full bg-nss-50 text-nss-700 hover:bg-nss-100 border border-nss-200"
-                            >
-                                {resetLoading ? (
-                                    <><Loader2 className="size-4 mr-2 animate-spin" /> Sending...</>
-                                ) : (
-                                    <><KeyRound className="size-4 mr-2" /> Reset Password</>
-                                )}
-                            </Button>
-                            <p className="text-xs text-gray-500 mt-3 text-center">
-                                A reset link will be sent to your email
-                            </p>
+                            
+                            <div className="space-y-4">
+                                <div>
+                                    <h4 className="text-sm font-medium text-gray-900 mb-2">Password Reset</h4>
+                                    <Button
+                                        onClick={handlePasswordReset}
+                                        disabled={resetLoading}
+                                        className="w-full bg-nss-50 text-nss-700 hover:bg-nss-100 border border-nss-200"
+                                    >
+                                        {resetLoading ? (
+                                            <><Loader2 className="size-4 mr-2 animate-spin" /> Sending...</>
+                                        ) : (
+                                            <><KeyRound className="size-4 mr-2" /> Reset Password</>
+                                        )}
+                                    </Button>
+                                    <p className="text-xs text-gray-500 mt-2 text-center">
+                                        A reset link will be sent to your authentication email
+                                    </p>
+                                </div>
+                                
+                                <div className="pt-4 border-t border-gray-100">
+                                    <h4 className="text-sm font-medium text-gray-900 mb-2">Change Login Email</h4>
+                                    <div className="space-y-2">
+                                        <input
+                                            type="email"
+                                            placeholder="Enter new email address"
+                                            value={newAuthEmail}
+                                            onChange={(e) => setNewAuthEmail(e.target.value)}
+                                            className="w-full rounded-lg border border-nss-200 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-nss-500 bg-nss-50"
+                                        />
+                                        <Button
+                                            onClick={handleUpdateEmailClick}
+                                            disabled={isEmailUpdating || !newAuthEmail}
+                                            className="w-full bg-primary-50 text-primary-700 hover:bg-primary-100 border border-primary-200"
+                                        >
+                                            {isEmailUpdating ? (
+                                                <><Loader2 className="size-4 mr-2 animate-spin" /> Updating...</>
+                                            ) : (
+                                                <><Mail className="size-4 mr-2" /> Update Login Email</>
+                                            )}
+                                        </Button>
+                                    </div>
+                                    <p className="text-xs text-gray-500 mt-2 text-center">
+                                        This will change the email you use to log in
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <ConfirmModal
+                isOpen={isEmailModalOpen}
+                title="Change Login Email?"
+                message={`Are you sure you want to change your login email to ${newAuthEmail}? You will need to use this new email to log in next time. This action requires the new email to be unique across all users.`}
+                confirmText="Yes, Change Email"
+                onConfirm={confirmUpdateEmail}
+                onCancel={() => setIsEmailModalOpen(false)}
+            />
 
             <div className="mt-16">
                 <Footer />

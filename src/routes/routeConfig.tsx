@@ -32,6 +32,7 @@ const AdminSubmissions = lazy(() => import('@/views/dashboard/admin/AdminSubmiss
 const AdminActivities = lazy(() => import('@/views/dashboard/admin/AdminActivities'));
 const CreateActivity = lazy(() => import('@/views/dashboard/unit/CreateActivity'));
 const ResetPasswordView = lazy(() => import('@/views/auth/reset-password/ResetPasswordView'));
+const ForgotPasswordView = lazy(() => import('@/views/auth/forgot-password/ForgotPasswordView'));
 const FlagshipAdminDashboard = lazy(() => import('@/views/dashboard/flagship-admin/FlagshipAdminDashboard'));
 const FlagshipAdminSubmissions = lazy(() => import('@/views/dashboard/flagship-admin/FlagshipAdminSubmissions'));
 const FlagshipAdminManageRCO = lazy(() => import('@/views/dashboard/flagship-admin/FlagshipAdminManageRCO'));
@@ -86,6 +87,7 @@ export const appRoutes: AppRoute[] = [
     { path: '/dashboard/admin/submissions', component: AdminSubmissions, protected: true, roles: ['admin'] },
     { path: '/dashboard/admin/activities', component: AdminActivities, protected: true, roles: ['admin'] },
     { path: '/auth/reset-password', component: ResetPasswordView },
+    { path: '/forgot-password', component: ForgotPasswordView },
     // Flagship Admin routes
     { path: '/dashboard/flagship-admin', component: FlagshipAdminDashboard, protected: true, roles: ['flagship_admin'] },
     { path: '/dashboard/flagship-admin/submissions', component: FlagshipAdminSubmissions, protected: true, roles: ['flagship_admin'] },

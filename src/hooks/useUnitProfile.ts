@@ -163,19 +163,32 @@ export function useUnitProfile(unitId: string) {
    * Initiate password reset
    */
   const resetPassword = useCallback(async () => {
-    if (!profile?.po_email) {
-      throw new Error("Email address not found in profile");
-    }
-
     try {
       setError(null);
-      await unitProfileService.requestPasswordReset(profile.po_email);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user?.email) throw new Error("Could not fetch user email");
+      await unitProfileService.requestPasswordReset(user.email);
     } catch (err: any) {
       console.error("Error requesting password reset:", err);
       setError(err.message || "Failed to send password reset email");
       throw err;
     }
-  }, [profile]);
+  }, []);
+
+  /**
+   * Update the authentication email
+   */
+  const updateAuthEmail = useCallback(async (newEmail: string) => {
+    try {
+      setError(null);
+      const { error } = await supabase.auth.updateUser({ email: newEmail });
+      if (error) throw error;
+    } catch (err: any) {
+      console.error("Error updating auth email:", err);
+      setError(err.message || "Failed to update authentication email");
+      throw err;
+    }
+  }, []);
 
   /**
    * Refresh profile data (manual refresh)
@@ -296,6 +309,7 @@ export function useUnitProfile(unitId: string) {
     refreshProfile,
     refreshStats,
     resetPassword,
+    updateAuthEmail,
     courses,
     isLoadingCourses,
     fetchCourses,

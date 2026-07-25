@@ -1,4 +1,5 @@
 import supabase from "@/services/supabase";
+import { supabaseAdmin } from "@/services/supabaseAdmin";
 import { AdminProfile, AdminStats } from "@/types/AdminProfile";
 import { VolunteerProfile } from "@/types/VolunteerProfile";
 import { UserProfile } from "@/types/UserProfile";
@@ -198,6 +199,41 @@ export const adminService = {
       page,
       pageSize
     );
+  },
+
+  resetUnitLogin: async (unitId: string, unitNumber: string): Promise<void> => {
+    // 1. Fetch the user_id associated with this unit from profiles table
+    const { data: profile, error: profileError } = await supabase
+      .from("profiles")
+      .select("id")
+      .eq("unit_id", unitId)
+      .eq("role", "unit")
+      .single();
+
+    if (profileError || !profile) {
+      handleSupabaseError(profileError || new Error("Profile not found"), "Failed to find unit user profile");
+    }
+
+    const defaultEmail = `unit${unitNumber}@nss.com`;
+    const defaultPassword = `unit${unitNumber}`;
+
+    // 2. Reset the user's email and password using the admin client
+    if (!supabaseAdmin) {
+      throw new Error("Supabase Admin client is not configured");
+    }
+    
+    const { error: updateError } = await supabaseAdmin.auth.admin.updateUserById(
+      profile.id,
+      {
+        email: defaultEmail,
+        password: defaultPassword,
+        email_confirm: true // Auto confirm since it's an admin action
+      }
+    );
+
+    if (updateError) {
+      handleSupabaseError(updateError, "Failed to reset unit login credentials");
+    }
   },
 
   // ── Volunteer status operations ──────────────────────────────
