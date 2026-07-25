@@ -43,7 +43,10 @@ pids
 *.pid
 *.seed
 *.pid.lock
-
+*.sql
+*.md
+*.csv
+*.xls
 # Coverage directory used by tools like istanbul
 coverage/
 *.lcov
