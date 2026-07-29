@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { unitProfileService, CollegeStudent } from "@/services/unitProfileService";
+import { unitProfileService, CollegeStudent, CollegeCourse, StandardCourse } from "@/services/unitProfileService";
 import {
   UnitProfileWithCollege,
   UnitProfileUpdate,
@@ -75,8 +75,10 @@ export function useUnitProfile(unitId: string) {
   const [isLoading, setIsLoading] = useState(true);
   const [isUpdating, setIsUpdating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [courses, setCourses] = useState<any[]>([]);
+  const [courses, setCourses] = useState<CollegeCourse[]>([]);
   const [isLoadingCourses, setIsLoadingCourses] = useState(false);
+  const [standardCourses, setStandardCourses] = useState<StandardCourse[]>([]);
+  const [isLoadingStandardCourses, setIsLoadingStandardCourses] = useState(false);
   const [collegeStudents, setCollegeStudents] = useState<CollegeStudent[]>([]);
   const [isLoadingStudents, setIsLoadingStudents] = useState(false);
   const [studentsError, setStudentsError] = useState<string | null>(null);
@@ -222,9 +224,24 @@ export function useUnitProfile(unitId: string) {
   }, [profile?.college_id]);
 
   /**
-   * Add a new course
+   * Fetch the standard course catalog (global, not college-specific)
    */
-  const addCourse = useCallback(async (courseData: { name: string; code: string }) => {
+  const fetchStandardCourses = useCallback(async () => {
+    try {
+      setIsLoadingStandardCourses(true);
+      const data = await unitProfileService.getStandardCourses();
+      setStandardCourses(data);
+    } catch (err: any) {
+      console.error("Error fetching standard courses:", err);
+    } finally {
+      setIsLoadingStandardCourses(false);
+    }
+  }, []);
+
+  /**
+   * Add a course to this college by selecting from the standard catalog
+   */
+  const addCourse = useCallback(async (standardCourse: StandardCourse) => {
     if (!profile?.college_id) {
       throw new Error("College ID not found");
     }
@@ -232,7 +249,11 @@ export function useUnitProfile(unitId: string) {
     try {
       setIsLoadingCourses(true);
       setError(null);
-      await unitProfileService.addCourse(profile.college_id, courseData);
+      await unitProfileService.addCourse(profile.college_id, {
+        name: standardCourse.name,
+        code: standardCourse.code,
+        standardCourseId: standardCourse.id,
+      });
       await fetchCourses(); // Refresh courses list
     } catch (err: any) {
       console.error("Error adding course:", err);
@@ -275,6 +296,11 @@ export function useUnitProfile(unitId: string) {
     }
   }, [profile?.college_id, fetchCourses]);
 
+  // Fetch the standard course catalog once
+  useEffect(() => {
+    fetchStandardCourses();
+  }, [fetchStandardCourses]);
+
   /**
    * Fetch student profiles from the same college as this unit
    */
@@ -313,6 +339,8 @@ export function useUnitProfile(unitId: string) {
     courses,
     isLoadingCourses,
     fetchCourses,
+    standardCourses,
+    isLoadingStandardCourses,
     addCourse,
     deleteCourse,
     collegeStudents,

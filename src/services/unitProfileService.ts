@@ -13,6 +13,19 @@ export interface CollegeStudent {
   unit_id: string | null;
 }
 
+export interface StandardCourse {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface CollegeCourse {
+  id: string;
+  name: string;
+  code: string;
+  standard_course_id: string | null;
+}
+
 
 export const unitProfileService = {
   getUnitProfile: async (unitId: string): Promise<UnitProfileWithCollege> => {
@@ -118,19 +131,38 @@ export const unitProfileService = {
     if (error) handleSupabaseError(error, "Failed to send password reset email");
   },
 
-  getCollegeCourses: async (collegeId: string) => {
+  getCollegeCourses: async (collegeId: string): Promise<CollegeCourse[]> => {
     const { data, error } = await supabase
       .from("courses")
-      .select("id, name, code")
+      .select("id, name, code, standard_course_id")
       .eq("college_id", collegeId)
       .order("name", { ascending: true });
 
     if (error) handleSupabaseError(error, "Failed to fetch college courses");
-    return data || [];
+    return (data || []) as CollegeCourse[];
   },
 
-  addCourse: async (collegeId: string, courseData: { name: string; code: string }) => {
-    const parsed = courseSchema.safeParse(courseData);
+  /**
+   * Master catalog of standard course names, shared across all colleges.
+   * Units pick from this list rather than free-typing a course name.
+   */
+  getStandardCourses: async (): Promise<StandardCourse[]> => {
+    const { data, error } = await supabase
+      .from("standard_courses")
+      .select("id, name, code")
+      .order("name", { ascending: true });
+
+    if (error) handleSupabaseError(error, "Failed to fetch standard courses");
+    return (data || []) as StandardCourse[];
+  },
+
+  /**
+   * Add a course to a college by selecting from the standard catalog.
+   * Uniqueness of (college_id, standard_course_id) is enforced in the DB,
+   * so a course already chosen by one unit at this college can't be added again.
+   */
+  addCourse: async (collegeId: string, standardCourse: { name: string; code: string; standardCourseId: string }) => {
+    const parsed = courseSchema.safeParse(standardCourse);
     if (!parsed.success) {
       throw new ServiceError(
         parsed.error.issues.map((i) => i.message).join(", "),
@@ -144,12 +176,21 @@ export const unitProfileService = {
         college_id: collegeId,
         name: parsed.data.name,
         code: parsed.data.code,
+        standard_course_id: standardCourse.standardCourseId,
         created_at: new Date().toISOString(),
       })
       .select()
       .single();
 
-    if (error) handleSupabaseError(error, "Failed to add course");
+    if (error) {
+      if (error.code === "23505") {
+        throw new ServiceError(
+          "This course has already been added for your college",
+          "DUPLICATE"
+        );
+      }
+      handleSupabaseError(error, "Failed to add course");
+    }
     return data;
   },
 

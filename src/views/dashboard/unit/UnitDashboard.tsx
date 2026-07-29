@@ -2,14 +2,12 @@ import DashboardNavigation from '../../../components/common/DashboardNavigation'
 import { UnitInfoCard, DashboardHeader } from '../../../components/common';
 import { useUnitProfile } from '@/hooks/useUnitProfile';
 import { UseAuthContext } from '@/context/AuthContext';
-import { Users, UserCheck, UserX, Clock, Building, TrendingUp, Calendar, Plus, BookOpen, Trash2 } from 'lucide-react';
+import { Users, UserCheck, UserX, Clock, Building, TrendingUp, Calendar, Plus, BookOpen, Trash2, Check } from 'lucide-react';
 import { Footer } from '@/components/ui/Footer';
 import { useState } from 'react';
 
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/shadcn/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/shadcn/dialog';
-import { Input } from '@/components/shadcn/input';
-import { Label } from '@/components/shadcn/label';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Skeleton } from '@/components/shadcn/skeleton';
@@ -101,28 +99,35 @@ export default function UnitDashboard({ }: UnitDashboardProps) {
     const { session } = UseAuthContext();
     const unitId = session?.user?.id;
 
-    const { profile, stats, isLoading, courses, isLoadingCourses, addCourse, deleteCourse } = useUnitProfile(unitId || '');
+    const {
+        profile, stats, isLoading,
+        courses, isLoadingCourses, addCourse, deleteCourse,
+        standardCourses, isLoadingStandardCourses,
+    } = useUnitProfile(unitId || '');
 
     // Course management state
     const [showAddCourseModal, setShowAddCourseModal] = useState(false);
-    const [newCourseName, setNewCourseName] = useState('');
-    const [newCourseCode, setNewCourseCode] = useState('');
+    const [selectedStandardCourseId, setSelectedStandardCourseId] = useState<string | null>(null);
     const [courseError, setCourseError] = useState<string | null>(null);
 
     // Delete confirmation state
     const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
+    const availableStandardCourses = standardCourses.filter(
+        (sc) => !courses.some((c) => c.standard_course_id === sc.id)
+    );
+
     const handleAddCourse = async () => {
-        if (!newCourseName.trim() || !newCourseCode.trim()) {
-            setCourseError('Please enter both course name and code');
+        const selected = standardCourses.find((sc) => sc.id === selectedStandardCourseId);
+        if (!selected) {
+            setCourseError('Please select a course');
             return;
         }
 
         try {
             setCourseError(null);
-            await addCourse({ name: newCourseName.trim(), code: newCourseCode.trim() });
-            setNewCourseName('');
-            setNewCourseCode('');
+            await addCourse(selected);
+            setSelectedStandardCourseId(null);
             setShowAddCourseModal(false);
         } catch (err: any) {
             setCourseError(err.message || 'Failed to add course');
@@ -143,8 +148,7 @@ export default function UnitDashboard({ }: UnitDashboardProps) {
     const resetAddCourseModal = () => {
         setShowAddCourseModal(false);
         setCourseError(null);
-        setNewCourseName('');
-        setNewCourseCode('');
+        setSelectedStandardCourseId(null);
     };
 
     const statCards: StatCardProps[] = [
@@ -391,9 +395,9 @@ export default function UnitDashboard({ }: UnitDashboardProps) {
             <Dialog open={showAddCourseModal} onOpenChange={(open) => { if (!open) resetAddCourseModal(); }}>
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
-                        <DialogTitle>Add New Course</DialogTitle>
+                        <DialogTitle>Add Course</DialogTitle>
                         <DialogDescription>
-                            Enter the details for the new course offered at your college.
+                            Select a course offered at your college. Once a course is added here, no other unit at your college can add it again.
                         </DialogDescription>
                     </DialogHeader>
 
@@ -403,32 +407,54 @@ export default function UnitDashboard({ }: UnitDashboardProps) {
                         </div>
                     )}
 
-                    <div className="space-y-4 py-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="course-name">Course Name</Label>
-                            <Input
-                                id="course-name"
-                                placeholder="e.g., Computer Science Engineering"
-                                value={newCourseName}
-                                onChange={(e) => setNewCourseName(e.target.value)}
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="course-code">Course Code</Label>
-                            <Input
-                                id="course-code"
-                                placeholder="e.g., CSE or B.Tech CSE"
-                                value={newCourseCode}
-                                onChange={(e) => setNewCourseCode(e.target.value)}
-                            />
-                        </div>
+                    <div className="py-2">
+                        {isLoadingStandardCourses ? (
+                            <div className="space-y-2">
+                                {Array.from({ length: 4 }).map((_, i) => (
+                                    <Skeleton key={i} className="h-11 w-full rounded-lg" />
+                                ))}
+                            </div>
+                        ) : availableStandardCourses.length === 0 ? (
+                            <p className="text-sm text-gray-500 text-center py-6">
+                                All standard courses have already been added for your college.
+                            </p>
+                        ) : (
+                            <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+                                {availableStandardCourses.map((sc) => {
+                                    const isSelected = selectedStandardCourseId === sc.id;
+                                    return (
+                                        <button
+                                            key={sc.id}
+                                            type="button"
+                                            onClick={() => setSelectedStandardCourseId(sc.id)}
+                                            className={cn(
+                                                'w-full flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors',
+                                                isSelected
+                                                    ? 'border-nss-500 bg-nss-50'
+                                                    : 'border-gray-200 hover:border-nss-200 hover:bg-gray-50'
+                                            )}
+                                        >
+                                            <div>
+                                                <p className="text-sm font-medium text-gray-900">{sc.name}</p>
+                                                <p className="text-xs text-gray-500 font-mono">{sc.code}</p>
+                                            </div>
+                                            {isSelected && <Check className="size-4 text-nss-600 flex-shrink-0" />}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
                     </div>
 
                     <DialogFooter className="gap-2 sm:gap-0">
                         <Button variant="outline" onClick={resetAddCourseModal}>
                             Cancel
                         </Button>
-                        <Button variant="nss" onClick={handleAddCourse} disabled={isLoadingCourses}>
+                        <Button
+                            variant="nss"
+                            onClick={handleAddCourse}
+                            disabled={isLoadingCourses || !selectedStandardCourseId}
+                        >
                             {isLoadingCourses ? 'Adding...' : 'Add Course'}
                         </Button>
                     </DialogFooter>
