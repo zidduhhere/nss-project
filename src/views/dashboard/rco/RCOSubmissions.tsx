@@ -217,7 +217,15 @@ const RCOSubmissions = () => {
                 {selected.type_donated && <div><p className="text-muted-foreground">Type Donated</p><p className="font-medium">{selected.type_donated}</p></div>}
                 {selected.trees_planted !== undefined && <div><p className="text-muted-foreground">Trees Planted</p><p className="font-medium">{selected.trees_planted}</p></div>}
               </div>
-              {selected.certificate_url && (<><Separator /><Button variant="outline" className="w-full" onClick={() => window.open(selected.certificate_url!, "_blank")}><ExternalLink className="h-4 w-4 mr-2" />View Certificate</Button></>)}
+              {selected.certificate_url && (
+                <>
+                  <Separator />
+                  <Button variant="outline" className="w-full" onClick={() => window.open(selected.certificate_url!, "_blank")}>
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    {selected.submission_type === "Tree Tagging" ? "View Screenshot" : "View Certificate"}
+                  </Button>
+                </>
+              )}
               <Separator />
               <div className="flex gap-3">
                 {selected.status !== "approved" && (

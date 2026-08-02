@@ -38,7 +38,6 @@ export type BloodDonationInput = z.infer<typeof bloodDonationSchema>;
 // ── Tree tagging submission ───────────────────────────────────
 export const treeTaggingSchema = z.object({
   treesPlanted: z.number().int().min(1, "At least 1 tree required"),
-  taggedTreeLinks: z.array(z.string().url("Each link must be a valid URL")).optional(),
 });
 export type TreeTaggingInput = z.infer<typeof treeTaggingSchema>;
 

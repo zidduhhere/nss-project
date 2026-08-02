@@ -126,8 +126,7 @@ const CertificateSubmission = () => {
                                 <ul className="space-y-1 list-disc list-inside">
                                     <li>Photo of planted tree with tag</li>
                                     <li>Photo of yourself with the tree</li>
-                                    <li>Location and plantation date</li>
-                                    <li>Tree species information</li>
+                                    <li>Number of trees planted</li>
                                 </ul>
                             </div>
                         </div>

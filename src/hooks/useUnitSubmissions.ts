@@ -20,7 +20,6 @@ export interface UnitSubmission {
   donation_case?: string;
   // Tree tagging specific
   trees_planted?: number;
-  tagged_tree_links?: string[];
 }
 
 interface SubmissionFilters {
@@ -121,9 +120,8 @@ export const useUnitSubmissions = () => {
           submitted_date: s.created_at,
           status: s.status || "pending",
           details: `${s.trees_planted || 0} trees planted`,
-          certificate_url: null,
+          certificate_url: s.screenshot_url,
           trees_planted: s.trees_planted,
-          tagged_tree_links: s.tagged_links,
         })),
       ];
 

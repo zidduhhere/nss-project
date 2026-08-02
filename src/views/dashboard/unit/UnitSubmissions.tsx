@@ -369,7 +369,9 @@ export default function UnitSubmissions({}: UnitSubmissionsProps) {
                     onClick={() => window.open(selectedSubmission.certificate_url!, "_blank")}
                   >
                     <ExternalLink className="h-4 w-4 mr-2" />
-                    View Certificate
+                    {selectedSubmission.submission_type === "Tree Tagging"
+                      ? "View Screenshot"
+                      : "View Certificate"}
                   </Button>
                 </>
               )}

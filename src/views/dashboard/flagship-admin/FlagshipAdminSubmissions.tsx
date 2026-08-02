@@ -220,16 +220,15 @@ const FlagshipAdminSubmissions = () => {
                 {selected.trees_planted !== undefined && <div><p className="text-muted-foreground">Trees Planted</p><p className="font-medium">{selected.trees_planted}</p></div>}
               </div>
               {selected.donation_case && (<><Separator /><div><p className="text-sm text-muted-foreground mb-1">Case Description</p><p className="text-sm">{selected.donation_case}</p></div></>)}
-              {selected.tagged_tree_links && selected.tagged_tree_links.length > 0 && (
-                <><Separator /><div><p className="text-sm text-muted-foreground mb-2">Tagged Tree Links</p>
-                  {selected.tagged_tree_links.map((link, i) => (
-                    <a key={i} href={link} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-sm text-primary-600 hover:underline">
-                      <ExternalLink className="h-3 w-3" />Tree {i + 1}
-                    </a>
-                  ))}
-                </div></>
+              {selected.certificate_url && (
+                <>
+                  <Separator />
+                  <Button variant="outline" className="w-full" onClick={() => window.open(selected.certificate_url!, "_blank")}>
+                    <ExternalLink className="h-4 w-4 mr-2" />
+                    {selected.submission_type === "Tree Tagging" ? "View Screenshot" : "View Certificate"}
+                  </Button>
+                </>
               )}
-              {selected.certificate_url && (<><Separator /><Button variant="outline" className="w-full" onClick={() => window.open(selected.certificate_url!, "_blank")}><ExternalLink className="h-4 w-4 mr-2" />View Certificate</Button></>)}
               <Separator />
               <div className="flex gap-3">
                 {selected.status !== "approved" && (

@@ -66,9 +66,8 @@ export const flagshipAdminService = {
         submitted_date: item.created_at,
         status: item.status || "pending",
         details: `${item.trees_planted || 0} trees planted`,
-        certificate_url: null,
+        certificate_url: item.screenshot_url,
         trees_planted: item.trees_planted,
-        tagged_tree_links: item.tagged_links,
       };
     });
 

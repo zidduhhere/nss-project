@@ -89,7 +89,6 @@ export const activitySubmissionService = {
 
     const parsed = treeTaggingSchema.safeParse({
       treesPlanted: Number(data.treesPlanted),
-      taggedTreeLinks: data.taggedTreeLinks,
     });
     if (!parsed.success) {
       throw new ServiceError(
@@ -98,13 +97,36 @@ export const activitySubmissionService = {
       );
     }
 
+    if (!data.screenshot) {
+      throw new ServiceError(
+        "A screenshot of the tree tagging portal submission is required",
+        "VALIDATION_ERROR"
+      );
+    }
+
+    const filePath = `screenshots/${Date.now()}_${sanitizeFileName(data.screenshot.name)}`;
+    const { data: uploadData, error: uploadError } = await supabase.storage
+      .from("tree-tagging")
+      .upload(filePath, data.screenshot);
+
+    if (uploadError) {
+      throw new ServiceError(
+        uploadError.message || "Failed to upload screenshot",
+        "STORAGE_ERROR"
+      );
+    }
+
+    const { data: publicURL } = supabase.storage
+      .from("tree-tagging")
+      .getPublicUrl(uploadData.path);
+
     const { data: insertData, error: insertError } = await supabase
       .from("tree_tagging")
       .insert([
         {
           student_id: studentId,
           trees_planted: parsed.data.treesPlanted,
-          tagged_links: parsed.data.taggedTreeLinks,
+          screenshot_url: publicURL.publicUrl,
         },
       ]);
 

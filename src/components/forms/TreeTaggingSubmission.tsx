@@ -1,19 +1,17 @@
-import { useState } from "react";
 import { TreePine } from "lucide-react";
 import TextField from "@/components/ui/TextField";
-import TextArea from "@/components/ui/TextArea";
 import Button from "@/components/ui/Button";
+import { ImagePreviewFileUpload } from "@/components/common";
+import { FieldError, useForm } from "react-hook-form";
+import { useState } from "react";
 import { activitySubmissionService } from "@/services/activitySubmissionService";
 import { UseAuthContext } from "@/context/AuthContext";
 import SuccessModal from "@/components/common/SuccessModal";
 import { Alert, AlertDescription } from "@/components/shadcn/alert";
 
-interface TreeTaggingFormData {
-  location: string;
-  plantationDate: string;
+interface TreeTaggingFormValues {
   treesPlanted: string;
-  activityDetails: string;
-  taggedTreeLinks: string[];
+  screenshot: File[] | null;
 }
 
 interface TreeTaggingSubmissionProps {
@@ -27,51 +25,29 @@ const TreeTaggingSubmission = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [formData, setFormData] = useState<TreeTaggingFormData>({
-    location: "",
-    plantationDate: "",
-    treesPlanted: "",
-    taggedTreeLinks: [],
-    activityDetails: "",
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    formState: { errors, isDirty },
+    setValue,
+    reset,
+  } = useForm<TreeTaggingFormValues>({
+    defaultValues: {
+      treesPlanted: "",
+      screenshot: null,
+    },
   });
 
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  register("screenshot", {
+    validate: (files) =>
+      (files && files.length > 0) || "Screenshot is required",
+  });
 
-  const handleInputChange =
-    (field: keyof TreeTaggingFormData) =>
-    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setFormData((prev) => ({
-        ...prev,
-        [field]: e.target.value,
-      }));
-      // Clear error when user starts typing
-      if (errors[field]) {
-        const newErrors = { ...errors };
-        delete newErrors[field];
-        setErrors(newErrors);
-      }
-    };
+  const watchScreenshot = watch("screenshot");
 
-  const validateForm = (): boolean => {
-    const newErrors: { [key: string]: string } = {};
-
-    if (!formData.location.trim()) newErrors.location = "Location is required";
-    if (!formData.plantationDate)
-      newErrors.plantationDate = "Plantation date is required";
-    if (!formData.treesPlanted.trim())
-      newErrors.treesPlanted = "Number of trees planted is required";
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validateForm()) {
-      return;
-    }
-
+  const onSubmit = async (data: TreeTaggingFormValues) => {
     if (!session?.user?.id) {
       setSubmitError("You must be logged in to submit.");
       return;
@@ -83,22 +59,14 @@ const TreeTaggingSubmission = ({
     try {
       await activitySubmissionService.submitTreeTagging(
         {
-          treesPlanted: parseInt(formData.treesPlanted),
-          taggedTreeLinks: formData.taggedTreeLinks.filter(
-            (link) => link.trim() !== "",
-          ),
+          treesPlanted: Number(data.treesPlanted),
+          screenshot: data.screenshot?.[0] || null,
         },
         session.user.id,
       );
 
       setShowSuccess(true);
-      setFormData({
-        location: "",
-        plantationDate: "",
-        treesPlanted: "",
-        taggedTreeLinks: [],
-        activityDetails: "",
-      });
+      reset();
 
       if (onSuccess) {
         setTimeout(() => onSuccess(), 2000);
@@ -136,7 +104,7 @@ const TreeTaggingSubmission = ({
           Tree Tagging Submission
         </h2>
         <p className="text-gray-600">
-          Submit your tree plantation photos for NSS points
+          Submit your tree plantation details for NSS points
         </p>
       </div>
 
@@ -148,85 +116,38 @@ const TreeTaggingSubmission = ({
           </Alert>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Location */}
-            <TextField
-              label="Location *"
-              value={formData.location}
-              onChange={handleInputChange("location")}
-              placeholder="Enter plantation location"
-            />
-
-            {/* Plantation Date */}
-            <TextField
-              label="Date of Plantation *"
-              type="date"
-              value={formData.plantationDate}
-              onChange={handleInputChange("plantationDate")}
-            />
-          </div>
-
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Trees Planted */}
           <TextField
-            label="Trees Planted *"
+            {...register("treesPlanted", {
+              required: "Number of trees is required",
+              min: { value: 1, message: "At least 1 tree required" },
+            })}
+            label="Number of Trees *"
             type="number"
             min="1"
-            value={formData.treesPlanted}
-            onChange={(e) => {
-              const count = parseInt(e.target.value) || 0;
-              setFormData((prev) => ({
-                ...prev,
-                treesPlanted: e.target.value,
-                taggedTreeLinks: Array(count)
-                  .fill("")
-                  .map((_, i) => prev.taggedTreeLinks[i] || ""),
-              }));
-              // Clear error when user starts typing
-              if (errors.treesPlanted) {
-                const newErrors = { ...errors };
-                delete newErrors.treesPlanted;
-                setErrors(newErrors);
-              }
-            }}
             placeholder="Enter number of trees planted"
+            error={errors.treesPlanted}
           />
 
-          {/* Tagged Tree Links - Dynamic based on number of trees */}
-          {formData.treesPlanted && parseInt(formData.treesPlanted) > 0 && (
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Tagged Tree Links ({formData.taggedTreeLinks.length} of{" "}
-                {formData.treesPlanted})
-              </label>
-              {formData.taggedTreeLinks.map((link, index) => (
-                <TextField
-                  key={index}
-                  label={`Tree ${index + 1} Link`}
-                  value={link}
-                  onChange={(e) => {
-                    const newLinks = [...formData.taggedTreeLinks];
-                    newLinks[index] = e.target.value;
-                    setFormData((prev) => ({
-                      ...prev,
-                      taggedTreeLinks: newLinks,
-                    }));
-                  }}
-                  placeholder={`Enter link for tree ${index + 1}`}
-                  className="border border-gray-300 rounded-xl p-4"
-                />
-              ))}
-            </div>
-          )}
-
-          {/* Activity Details */}
-          <TextArea
-            label="Activity Details (Optional)"
-            value={formData.activityDetails}
-            onChange={handleInputChange("activityDetails")}
-            placeholder="Describe the tree plantation activity and environmental impact..."
-            className="border border-gray-300 rounded-xl p-4"
-            rows={4}
+          {/* Screenshot Upload */}
+          <ImagePreviewFileUpload
+            uploadedFiles={watchScreenshot || []}
+            onFilesChange={(files) => {
+              setValue("screenshot", files, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+            }}
+            accept="image/*"
+            multiple={false}
+            label="Screenshot of Tree Tagging Portal *"
+            uploadText="Click to upload screenshot"
+            supportedFormats="JPG, JPEG, PNG"
+            maxSize="10MB"
+            uploadButtonColor="green"
+            id="tree-tagging-screenshot-upload"
+            error={errors.screenshot as FieldError}
           />
 
           {/* Submit Button */}
@@ -234,6 +155,7 @@ const TreeTaggingSubmission = ({
             type="submit"
             isLoading={isSubmitting}
             loadingText="Submitting..."
+            disabled={!isDirty || isSubmitting}
             className="w-full bg-tree-500 hover:bg-tree-600 text-white py-4 rounded-xl font-semibold text-lg"
           >
             Submit Tree Tagging

@@ -59,8 +59,7 @@ const ActivitySubmissionPage = () => {
       requirements: [
         "Photo of planted tree with tag",
         "Photo of yourself with the tree",
-        "Location and plantation date",
-        "Tree species information",
+        "Number of trees planted",
       ],
     },
   ];

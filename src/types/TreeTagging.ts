@@ -1,5 +1,5 @@
 
 export interface TreeTaggingSubmissionData {
     treesPlanted: number;
-    taggedTreeLinks: string[];
+    screenshot: File | null;
 }

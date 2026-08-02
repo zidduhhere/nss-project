@@ -4,6 +4,7 @@ import { VolunteerProfile } from "@/types/VolunteerProfile";
 import { UserProfile } from "@/types/UserProfile";
 import { UserWithDetails, UserFilters } from "@/types/UserWithDetails";
 import { ServiceError, handleSupabaseError } from "@/services/errors";
+import { generalService } from "@/services/generalService";
 import { sanitizeFilter } from "@/services/validationSchemas";
 import {
   PaginationParams,
@@ -17,6 +18,8 @@ export interface AdminSubmission {
   student_name: string;
   student_ktu_id: string;
   unit_number: string | null;
+  college_id: string | null;
+  college_name: string | null;
   submission_type: "Blood Donation" | "Tree Tagging";
   submitted_date: string;
   status: string;
@@ -26,7 +29,6 @@ export interface AdminSubmission {
   type_donated?: string;
   donation_case?: string;
   trees_planted?: number;
-  tagged_tree_links?: string[];
 }
 
 export const adminService = {
@@ -116,6 +118,7 @@ export const adminService = {
       semester?: number;
       blood_group?: string;
       isActive?: boolean;
+      college_id?: string;
     },
     pagination?: PaginationParams
   ): Promise<PaginatedResult<VolunteerProfile>> => {
@@ -130,6 +133,14 @@ export const adminService = {
       query = query.eq("status", filters.status);
     if (filters?.unit_id && filters.unit_id !== "all")
       query = query.eq("unit_id", filters.unit_id);
+    if (filters?.college_id && filters.college_id !== "all") {
+      const units = await generalService.getUnitsByCollege(filters.college_id);
+      const unitIds = units.map((u) => u.id);
+      if (unitIds.length === 0) {
+        return buildPaginatedResult([], 0, page, pageSize);
+      }
+      query = query.in("unit_id", unitIds);
+    }
     if (filters?.course && filters.course !== "all")
       query = query.eq("course", filters.course);
     if (filters?.semester) query = query.eq("semester", filters.semester);
@@ -388,6 +399,10 @@ export const adminService = {
       query = query.eq("college_district", filters.district);
     }
 
+    if (filters?.college_id && filters.college_id !== "all") {
+      query = query.eq("college_id", filters.college_id);
+    }
+
     if (filters?.search) {
       const safeSearch = sanitizeFilter(filters.search);
       query = query.or(
@@ -426,6 +441,7 @@ export const adminService = {
       updated_at: user.updated_at,
       phone_number: user.phone_number,
       unit_number: user.unit_number,
+      college_id: user.college_id,
       college_name: user.college_name,
       district: user.college_district,
       avatar_url: user.avatar_url,
@@ -572,6 +588,7 @@ export const adminService = {
     type?: string;
     status?: string;
     search?: string;
+    college_id?: string;
   }): Promise<AdminSubmission[]> => {
     const submissions: AdminSubmission[] = [];
 
@@ -588,6 +605,7 @@ export const adminService = {
             .select("*")
             .order("created_at", { ascending: false });
           if (filters?.status && filters.status !== "all") q = q.eq("status", filters.status);
+          if (filters?.college_id && filters.college_id !== "all") q = q.eq("college_id", filters.college_id);
           return q;
         })()
       : null;
@@ -599,6 +617,7 @@ export const adminService = {
             .select("*")
             .order("created_at", { ascending: false });
           if (filters?.status && filters.status !== "all") q = q.eq("status", filters.status);
+          if (filters?.college_id && filters.college_id !== "all") q = q.eq("college_id", filters.college_id);
           return q;
         })()
       : null;
@@ -618,6 +637,8 @@ export const adminService = {
         student_name: item.volunteer_name || "Unknown",
         student_ktu_id: item.volunteer_ktu_id || "",
         unit_number: item.volunteer_unit_number || null,
+        college_id: item.college_id || null,
+        college_name: item.college_name || null,
         submission_type: "Blood Donation",
         submitted_date: item.donation_date || item.created_at,
         status: item.status || "pending",
@@ -636,13 +657,14 @@ export const adminService = {
         student_name: item.volunteer_name || "Unknown",
         student_ktu_id: item.volunteer_ktu_id || "",
         unit_number: item.volunteer_unit_number || null,
+        college_id: item.college_id || null,
+        college_name: item.college_name || null,
         submission_type: "Tree Tagging",
         submitted_date: item.created_at,
         status: item.status || "pending",
         details: `${item.trees_planted || 0} trees planted`,
-        certificate_url: null,
+        certificate_url: item.screenshot_url,
         trees_planted: item.trees_planted,
-        tagged_tree_links: item.tagged_links,
       });
     });
 

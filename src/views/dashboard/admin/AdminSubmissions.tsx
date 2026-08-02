@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import DashboardNavigation from "@/components/common/DashboardNavigation";
-import { Footer } from "@/components/ui";
+import { Footer, SearchableDropdown } from "@/components/ui";
+import { useGeneralServices } from "@/hooks/useGeneralHook";
 import {
   FileText,
   Download,
@@ -65,6 +66,7 @@ const AdminSubmissions = () => {
   const [selectedSubmission, setSelectedSubmission] = useState<AdminSubmission | null>(null);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const { colleges } = useGeneralServices();
 
   useEffect(() => {
     if (successMessage) {
@@ -240,6 +242,14 @@ const AdminSubmissions = () => {
                   <SelectItem value="rejected">Rejected</SelectItem>
                 </SelectContent>
               </Select>
+              <SearchableDropdown
+                className="w-full sm:w-[220px]"
+                placeholder="All Colleges"
+                searchPlaceholder="Search colleges..."
+                value={filters.collegeId}
+                onChange={(v) => setFilters({ ...filters, collegeId: v })}
+                options={colleges.map((c) => ({ value: c.id, label: c.name }))}
+              />
             </div>
           </CardContent>
         </Card>
@@ -264,7 +274,7 @@ const AdminSubmissions = () => {
                 <FileText className="h-12 w-12 mx-auto mb-4 opacity-30" />
                 <p className="text-lg font-medium">No submissions found</p>
                 <p className="text-sm mt-1">
-                  {filters.search || filters.type || filters.status
+                  {filters.search || filters.type || filters.status || filters.collegeId
                     ? "Try adjusting your filters."
                     : "Blood donation and tree tagging submissions will appear here."}
                 </p>
@@ -438,28 +448,6 @@ const AdminSubmissions = () => {
                   </div>
                 </>
               )}
-              {selectedSubmission.tagged_tree_links && selectedSubmission.tagged_tree_links.length > 0 && (
-                <>
-                  <Separator />
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-2">Tagged Tree Links</p>
-                    <div className="space-y-1">
-                      {selectedSubmission.tagged_tree_links.map((link, i) => (
-                        <a
-                          key={i}
-                          href={link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-1 text-sm text-primary-600 hover:underline"
-                        >
-                          <ExternalLink className="h-3 w-3" />
-                          Tree {i + 1}
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
               {selectedSubmission.certificate_url && (
                 <>
                   <Separator />
@@ -469,7 +457,9 @@ const AdminSubmissions = () => {
                     onClick={() => window.open(selectedSubmission.certificate_url!, "_blank")}
                   >
                     <ExternalLink className="h-4 w-4 mr-2" />
-                    View Certificate
+                    {selectedSubmission.submission_type === "Tree Tagging"
+                      ? "View Screenshot"
+                      : "View Certificate"}
                   </Button>
                 </>
               )}
