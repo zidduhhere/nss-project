@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import DashboardNavigation from '@/components/common/DashboardNavigation';
 import Footer from '@/components/ui/Footer';
-import { Table } from '@/components/ui';
+import { Table, SearchableDropdown } from '@/components/ui';
 import SuccessModal from '@/components/common/SuccessModal';
 import ErrorPop from '@/components/common/ErrorPop';
 import { useAdminUserManagement } from '@/hooks/useAdminService';
@@ -82,6 +82,7 @@ const AdminUsers = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'student' | 'unit'>('all');
   const [districtFilter, setDistrictFilter] = useState('all');
+  const [collegeFilter, setCollegeFilter] = useState('all');
 
   // Unique districts for filter
   const [uniqueDistricts, setUniqueDistricts] = useState<string[]>([]);
@@ -160,12 +161,13 @@ const AdminUsers = () => {
       if (searchQuery) filterParams.search = searchQuery;
       if (roleFilter !== 'all') filterParams.role = roleFilter;
       if (districtFilter !== 'all') filterParams.district = districtFilter;
+      if (collegeFilter !== 'all') filterParams.college_id = collegeFilter;
 
       updateFilters(filterParams);
     }, 300);
 
     return () => clearTimeout(delayDebounce);
-  }, [searchQuery, roleFilter, districtFilter, updateFilters]);
+  }, [searchQuery, roleFilter, districtFilter, collegeFilter, updateFilters]);
 
   // Auto-hide success message
   useEffect(() => {
@@ -198,6 +200,7 @@ const AdminUsers = () => {
           setSearchQuery,
           setRoleFilter,
           setDistrictFilter,
+          setCollegeFilter,
         },
         {
           refetch,
@@ -574,7 +577,7 @@ const AdminUsers = () => {
                     {showFilters ? 'Hide Filters' : 'Show Filters'}
                   </span>
                 </button>
-                {(roleFilter !== 'all' || districtFilter !== 'all' || searchQuery) && (
+                {(roleFilter !== 'all' || districtFilter !== 'all' || collegeFilter !== 'all' || searchQuery) && (
                   <button
                     onClick={handlers.handleResetFilters}
                     className="px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -589,7 +592,7 @@ const AdminUsers = () => {
           {/* Advanced Filters */}
           {showFilters && (
             <div className="p-4 bg-gray-50 border-t border-gray-200">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Role Filter */}
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Role</label>
@@ -620,6 +623,16 @@ const AdminUsers = () => {
                     ))}
                   </select>
                 </div>
+
+                {/* College Filter */}
+                <SearchableDropdown
+                  label="College"
+                  placeholder="All Colleges"
+                  searchPlaceholder="Search colleges..."
+                  value={collegeFilter === 'all' ? '' : collegeFilter}
+                  onChange={(v) => setCollegeFilter(v || 'all')}
+                  options={colleges.map((c) => ({ value: c.id, label: c.name }))}
+                />
               </div>
             </div>
           )}

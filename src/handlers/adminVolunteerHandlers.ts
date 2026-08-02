@@ -12,6 +12,7 @@ export class AdminVolunteerHandlers {
   private setSemesterFilter: (semester: string) => void;
   private setBloodGroupFilter: (bloodGroup: string) => void;
   private setActiveFilter: (status: 'all' | 'active' | 'inactive') => void;
+  private setCollegeFilter: (collegeId: string) => void;
   private refetch: () => Promise<void>;
   private clearFilters: () => void;
 
@@ -27,6 +28,7 @@ export class AdminVolunteerHandlers {
       setSemesterFilter: (semester: string) => void;
       setBloodGroupFilter: (bloodGroup: string) => void;
       setActiveFilter: (status: 'all' | 'active' | 'inactive') => void;
+      setCollegeFilter: (collegeId: string) => void;
     },
     actions: {
       refetch: () => Promise<void>;
@@ -43,6 +45,7 @@ export class AdminVolunteerHandlers {
     this.setSemesterFilter = setters.setSemesterFilter;
     this.setBloodGroupFilter = setters.setBloodGroupFilter;
     this.setActiveFilter = setters.setActiveFilter;
+    this.setCollegeFilter = setters.setCollegeFilter;
     this.refetch = actions.refetch;
     this.clearFilters = actions.clearFilters;
   }
@@ -74,6 +77,7 @@ export class AdminVolunteerHandlers {
     this.setSemesterFilter('');
     this.setBloodGroupFilter('all');
     this.setActiveFilter('all');
+    this.setCollegeFilter('all');
     this.clearFilters();
   };
 

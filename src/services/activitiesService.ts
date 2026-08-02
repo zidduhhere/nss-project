@@ -65,6 +65,7 @@ export interface ActivityFilters {
   activity_type?: ActivityType | "all";
   approval_status?: ApprovalStatus | "all";
   district?: string;
+  college_id?: string;
   start_date?: string;
   end_date?: string;
   search?: string;
@@ -135,7 +136,7 @@ export const activitiesService = {
   getFilteredActivities: async (
     filters: ActivityFilters,
     pagination?: PaginationParams
-  ): Promise<PaginatedResult<Activity & { unit_number?: string; college_name?: string; college_district?: string }>> => {
+  ): Promise<PaginatedResult<Activity & { unit_number?: string; college_id?: string; college_name?: string; college_district?: string }>> => {
     const { page, pageSize, from, to } = resolvePagination(pagination);
 
     let query = supabase
@@ -162,19 +163,24 @@ export const activitiesService = {
         ...row,
         nss_units: undefined,
         unit_number: unit?.unit_number || null,
+        college_id: unit?.college_id || null,
         college_name: college?.name || null,
         college_district: college?.district || null,
       };
     });
 
-    // Client-side district filter (since it's through a nested join)
-    const filtered = filters.district
-      ? items.filter((item: any) => item.college_district === filters.district)
-      : items;
+    // Client-side district/college filters (since they're through a nested join)
+    const filtered = items.filter((item: any) => {
+      if (filters.district && item.college_district !== filters.district) return false;
+      if (filters.college_id && item.college_id !== filters.college_id) return false;
+      return true;
+    });
+
+    const anyClientFilter = Boolean(filters.district || filters.college_id);
 
     return buildPaginatedResult(
       filtered,
-      filters.district ? filtered.length : (count ?? 0),
+      anyClientFilter ? filtered.length : (count ?? 0),
       page,
       pageSize
     );

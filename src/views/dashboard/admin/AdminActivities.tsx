@@ -18,7 +18,8 @@ import {
   Activity as ActivityIcon,
 } from 'lucide-react';
 import DashboardNavigation from '@/components/common/DashboardNavigation';
-import { Footer, FilledButton } from '@/components/ui';
+import { Footer, FilledButton, SearchableDropdown } from '@/components/ui';
+import { useGeneralServices } from '@/hooks/useGeneralHook';
 import { Card, CardContent } from '@/components/shadcn/card';
 import { Badge } from '@/components/shadcn/badge';
 import { Skeleton } from '@/components/shadcn/skeleton';
@@ -34,6 +35,7 @@ import jsPDF from 'jspdf';
 
 type ActivityWithUnit = Activity & {
   unit_number?: string;
+  college_id?: string;
   college_name?: string;
   college_district?: string;
 };
@@ -73,6 +75,7 @@ export default function AdminActivities() {
   const [filters, setFilters] = useState<ActivityFilters>({});
   const [searchTerm, setSearchTerm] = useState('');
   const districts = getAllDistricts();
+  const { colleges } = useGeneralServices();
 
   const fetchActivities = useCallback(async () => {
     setIsLoading(true);
@@ -270,7 +273,7 @@ export default function AdminActivities() {
 
         {/* Filters */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 mb-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
             {/* Search */}
             <div className="relative lg:col-span-2">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
@@ -294,6 +297,15 @@ export default function AdminActivities() {
                 <option key={d} value={d}>{d}</option>
               ))}
             </select>
+
+            {/* College */}
+            <SearchableDropdown
+              placeholder="All Colleges"
+              searchPlaceholder="Search colleges..."
+              value={filters.college_id || ''}
+              onChange={(v) => setFilters((f) => ({ ...f, college_id: v || undefined }))}
+              options={colleges.map((c) => ({ value: c.id, label: c.name }))}
+            />
 
             {/* Activity Type */}
             <select

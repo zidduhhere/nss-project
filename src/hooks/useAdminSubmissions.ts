@@ -5,6 +5,7 @@ interface SubmissionFilters {
   type: string;
   status: string;
   search: string;
+  collegeId: string;
 }
 
 export const useAdminSubmissions = () => {
@@ -16,6 +17,7 @@ export const useAdminSubmissions = () => {
     type: "",
     status: "",
     search: "",
+    collegeId: "",
   });
   const [stats, setStats] = useState({
     total: 0,
@@ -33,6 +35,7 @@ export const useAdminSubmissions = () => {
         type: filters.type || undefined,
         status: filters.status || undefined,
         search: filters.search || undefined,
+        college_id: filters.collegeId || undefined,
       });
       setSubmissions(data);
       setStats({

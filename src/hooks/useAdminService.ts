@@ -167,6 +167,7 @@ export const useAdminVolunteerManagement = () => {
     status?: string;
     unit_id?: string;
     search?: string;
+    college_id?: string;
   }>({});
 
   const fetchVolunteers = useCallback(async () => {
@@ -259,6 +260,7 @@ export const useAdminVolunteerManagement = () => {
     status?: string;
     unit_id?: string;
     search?: string;
+    college_id?: string;
   }) => {
     setFilters((prev) => ({ ...prev, ...newFilters }));
   }, []);

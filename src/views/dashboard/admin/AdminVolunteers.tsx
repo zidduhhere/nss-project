@@ -13,11 +13,12 @@ import {
 } from 'lucide-react';
 import DashboardNavigation from '@/components/common/DashboardNavigation';
 import Footer from '@/components/ui/Footer';
-import { Table } from '@/components/ui';
+import { Table, SearchableDropdown } from '@/components/ui';
 import { VolunteerDetailsOverlay } from '@/components/common';
 import SuccessModal from '@/components/common/SuccessModal';
 import ErrorPop from '@/components/common/ErrorPop';
 import { useAdminVolunteerManagement } from '@/hooks/useAdminService';
+import { useGeneralServices } from '@/hooks/useGeneralHook';
 import { VolunteerProfile } from '@/types/VolunteerProfile';
 import { getVolunteerColumns } from '@/structures/tables';
 import { adminService } from '@/services/adminService';
@@ -57,6 +58,8 @@ const AdminVolunteers = () => {
   const [semesterFilter, setSemesterFilter] = useState('');
   const [bloodGroupFilter, setBloodGroupFilter] = useState('all');
   const [activeFilter, setActiveFilter] = useState<'all' | 'active' | 'inactive'>('all');
+  const [collegeFilter, setCollegeFilter] = useState('all');
+  const { colleges } = useGeneralServices();
 
   // Unique values for filters
   const [uniqueUnits, setUniqueUnits] = useState<string[]>([]);
@@ -93,6 +96,7 @@ const AdminVolunteers = () => {
       if (bloodGroupFilter !== 'all') filterParams.blood_group = bloodGroupFilter;
       if (activeFilter === 'active') filterParams.isActive = true;
       if (activeFilter === 'inactive') filterParams.isActive = false;
+      if (collegeFilter !== 'all') filterParams.college_id = collegeFilter;
 
       updateFilters(filterParams);
     }, 300);
@@ -106,6 +110,7 @@ const AdminVolunteers = () => {
     semesterFilter,
     bloodGroupFilter,
     activeFilter,
+    collegeFilter,
     updateFilters,
   ]);
 
@@ -132,6 +137,7 @@ const AdminVolunteers = () => {
           setSemesterFilter,
           setBloodGroupFilter,
           setActiveFilter,
+          setCollegeFilter,
         },
         {
           refetch,
@@ -403,6 +409,7 @@ const AdminVolunteers = () => {
                   semesterFilter ||
                   bloodGroupFilter !== 'all' ||
                   activeFilter !== 'all' ||
+                  collegeFilter !== 'all' ||
                   searchQuery) && (
                   <button
                     onClick={handlers.handleResetFilters}
@@ -520,6 +527,16 @@ const AdminVolunteers = () => {
                     ))}
                   </select>
                 </div>
+
+                {/* College Filter */}
+                <SearchableDropdown
+                  label="College"
+                  placeholder="All Colleges"
+                  searchPlaceholder="Search colleges..."
+                  value={collegeFilter === 'all' ? '' : collegeFilter}
+                  onChange={(v) => setCollegeFilter(v || 'all')}
+                  options={colleges.map((c) => ({ value: c.id, label: c.name }))}
+                />
               </div>
             </div>
           )}
