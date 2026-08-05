@@ -2,6 +2,7 @@ import { useCompleteProfile } from "@/hooks/useProfileService";
 import { LoadingSpinner } from "@/components/common";
 import { DashboardHeader } from "@/views/dashboard/student/sections";
 import { Footer } from "@/components/ui";
+import { SignedImage } from "@/components/common/SignedImage";
 
 const ProfilePage = () => {
   const {
@@ -254,8 +255,9 @@ const ProfilePage = () => {
                     <p className="text-sm font-medium text-gray-600 mb-2">
                       Photo
                     </p>
-                    <img
-                      src={volunteerProfile.photo_url}
+                    <SignedImage
+                      bucket="volunteer-photos"
+                      path={volunteerProfile.photo_url}
                       alt="Volunteer Photo"
                       className="w-32 h-32 sm:w-40 sm:h-40 object-cover rounded-lg border border-gray-300"
                     />
@@ -266,8 +268,9 @@ const ProfilePage = () => {
                     <p className="text-sm font-medium text-gray-600 mb-2">
                       Signature
                     </p>
-                    <img
-                      src={volunteerProfile.signature_url}
+                    <SignedImage
+                      bucket="volunteer-signatures"
+                      path={volunteerProfile.signature_url}
                       alt="Volunteer Signature"
                       className="w-32 h-16 sm:w-40 sm:h-20 object-contain rounded-lg border border-gray-300 bg-white p-2"
                     />

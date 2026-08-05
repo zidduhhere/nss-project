@@ -27,7 +27,6 @@ export default function ProtectedRoute({ component: Component, roles = [], ...re
 
     // Redirect to unauthorized if user doesn't have required role
     if (roles.length > 0 && role && !roles.includes(role.role)) {
-        console.log(`User has role ${role.role} but needs one of ${roles.join(', ')}`);
         return <Navigate to="/unauthorized" replace />;
     }
 

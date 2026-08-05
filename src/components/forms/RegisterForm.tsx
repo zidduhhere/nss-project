@@ -29,9 +29,7 @@ export default function RegisterForm() {
   const onSubmit: SubmitHandler<FormFields> = async (data) => {
     try {
       setExternalError(false);
-      console.log("Signing up user")
       const result = await signUpUser(data)
-      console.log(result);
 
       // Show pending-review confirmation — do NOT navigate to dashboard
       // since the account needs faculty approval before it is active.

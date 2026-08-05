@@ -86,7 +86,6 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     const signUpUser = async (student: FormFields) => {
 
         try {
-            console.log('Signing up user:', student);
             setLoading(true);
             const { data, error } = await supabase.auth.signUp(
                 {

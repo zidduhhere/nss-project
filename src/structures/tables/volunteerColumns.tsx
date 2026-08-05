@@ -1,5 +1,6 @@
 import { VolunteerProfile } from '@/types/VolunteerProfile';
 import { BookOpen, Calendar, MapPin, Phone } from 'lucide-react';
+import { SignedImage } from '@/components/common/SignedImage';
 
 export function getVolunteerColumns(
     handleViewVolunteer: (volunteer: VolunteerProfile) => void
@@ -12,7 +13,7 @@ export function getVolunteerColumns(
             render: (value: string | null, volunteer: VolunteerProfile) => (
                 <div className="flex items-center space-x-3">
                     <div className="h-8 w-8 bg-gradient-to-r from-primary-500 to-purple-500 rounded-full flex items-center justify-center text-white text-sm font-medium">
-                        <img src={volunteer.photo_url ?? ""} alt={`${value}'s profile`} className="h-8 w-8 rounded-full" />
+                        <SignedImage bucket="volunteer-photos" path={volunteer.photo_url} alt={`${value}'s profile`} className="h-8 w-8 rounded-full" />
                     </div>
                     <div>
                         <span className="font-medium text-gray-900">{value || 'N/A'}</span>

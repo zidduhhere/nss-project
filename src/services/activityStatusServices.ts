@@ -47,6 +47,4 @@ export const activityStatusServices = {
     activityStatusServices.updateStatus(id, activityType, "approved"),
   rejectActivity: (id: string, activityType: ActivityType) =>
     activityStatusServices.updateStatus(id, activityType, "rejected"),
-  changeToPending: (id: string, activityType: ActivityType) =>
-    activityStatusServices.updateStatus(id, activityType, "pending"),
 };

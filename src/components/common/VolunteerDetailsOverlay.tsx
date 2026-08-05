@@ -4,6 +4,7 @@ import { VolunteerProfile } from '@/types/VolunteerProfile';
 import { FilledButton, OutlinedButton } from '../ui';
 import { unitVolunteerService } from '@/services/unitVolunteerService';
 import { formatDate } from '@/utils/dateUtils';
+import { SignedImage } from '@/components/common/SignedImage';
 
 interface VolunteerDetailsOverlayProps {
     volunteer: VolunteerProfile | null;
@@ -112,8 +113,9 @@ export const VolunteerDetailsOverlay: React.FC<VolunteerDetailsOverlayProps> = (
                 <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-purple-50">
                     <div className="flex items-center space-x-4">
                         {localVolunteer.photo_url ? (
-                            <img
-                                src={localVolunteer.photo_url}
+                            <SignedImage
+                                bucket="volunteer-photos"
+                                path={localVolunteer.photo_url}
                                 alt={localVolunteer.full_name || 'Volunteer'}
                                 className="h-16 w-16 rounded-full object-cover border-2 border-white shadow-md"
                             />

@@ -11,6 +11,7 @@ import {
   Search,
   ExternalLink,
 } from "lucide-react";
+import { storageService } from "@/services/storageService";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/shadcn/card";
 import { Badge } from "@/components/shadcn/badge";
 import { Button } from "@/components/shadcn/button";
@@ -267,7 +268,7 @@ export default function UnitSubmissions({}: UnitSubmissionsProps) {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => window.open(submission.certificate_url!, "_blank")}
+                              onClick={() => storageService.openCertificate(submission.submission_type, submission.certificate_url)}
                             >
                               <Download className="h-4 w-4" />
                             </Button>
@@ -366,7 +367,7 @@ export default function UnitSubmissions({}: UnitSubmissionsProps) {
                   <Button
                     variant="outline"
                     className="w-full"
-                    onClick={() => window.open(selectedSubmission.certificate_url!, "_blank")}
+                    onClick={() => storageService.openCertificate(selectedSubmission.submission_type, selectedSubmission.certificate_url)}
                   >
                     <ExternalLink className="h-4 w-4 mr-2" />
                     {selectedSubmission.submission_type === "Tree Tagging"

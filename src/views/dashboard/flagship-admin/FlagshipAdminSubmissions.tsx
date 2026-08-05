@@ -19,6 +19,7 @@ import { UseAuthContext } from "@/context/AuthContext";
 import { useFlagshipAdminSubmissions } from "@/hooks/useFlagshipAdminSubmissions";
 import type { AdminSubmission } from "@/services/adminService";
 import SuccessModal from "@/components/common/SuccessModal";
+import { storageService } from "@/services/storageService";
 
 const FlagshipAdminSubmissions = () => {
   const { role } = UseAuthContext();
@@ -169,7 +170,7 @@ const FlagshipAdminSubmissions = () => {
                           <div className="flex items-center justify-end gap-1">
                             <Button variant="ghost" size="sm" onClick={() => setSelected(sub)} title="View details"><Eye className="h-4 w-4" /></Button>
                             {sub.certificate_url && (
-                              <Button variant="ghost" size="sm" onClick={() => window.open(sub.certificate_url!, "_blank")} title="Download"><Download className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="sm" onClick={() => storageService.openCertificate(sub.submission_type, sub.certificate_url)} title="Download"><Download className="h-4 w-4" /></Button>
                             )}
                             {sub.status !== "approved" && (
                               <Button variant="ghost" size="sm" className="text-tree-600 hover:text-tree-800 hover:bg-tree-50"
@@ -223,7 +224,7 @@ const FlagshipAdminSubmissions = () => {
               {selected.certificate_url && (
                 <>
                   <Separator />
-                  <Button variant="outline" className="w-full" onClick={() => window.open(selected.certificate_url!, "_blank")}>
+                  <Button variant="outline" className="w-full" onClick={() => storageService.openCertificate(selected.submission_type, selected.certificate_url)}>
                     <ExternalLink className="h-4 w-4 mr-2" />
                     {selected.submission_type === "Tree Tagging" ? "View Screenshot" : "View Certificate"}
                   </Button>

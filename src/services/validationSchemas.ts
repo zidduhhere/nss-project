@@ -41,40 +41,6 @@ export const treeTaggingSchema = z.object({
 });
 export type TreeTaggingInput = z.infer<typeof treeTaggingSchema>;
 
-// ── Blog post (admin) ─────────────────────────────────────────
-export const blogPostSchema = z.object({
-  title: z.string().min(1).max(200),
-  slug: z.string().min(1).max(200),
-  excerpt: z.string().max(500).optional(),
-  content: z.string().min(1),
-  category: z.string().min(1).max(100),
-  cover_image_url: z.string().url().nullable().optional(),
-  published: z.boolean().optional(),
-});
-export type BlogPostInput = z.infer<typeof blogPostSchema>;
-
-// ── Activity (admin) ──────────────────────────────────────────
-export const activitySchema = z.object({
-  title: z.string().min(1).max(200),
-  description: z.string().min(1),
-  activity_type: z.enum([
-    "camp",
-    "blood_donation",
-    "tree_planting",
-    "workshop",
-    "awareness",
-    "other",
-  ]),
-  location: z.string().max(300).nullable().optional(),
-  start_date: z.string().min(1, "Start date is required"),
-  end_date: z.string().nullable().optional(),
-  status: z.enum(["upcoming", "ongoing", "completed", "cancelled"]).optional(),
-  organizer: z.string().max(200).nullable().optional(),
-  max_participants: z.number().int().positive().nullable().optional(),
-  cover_image_url: z.string().url().nullable().optional(),
-});
-export type ActivityInput = z.infer<typeof activitySchema>;
-
 // ── Course (unit) ─────────────────────────────────────────────
 export const courseSchema = z.object({
   name: z.string().min(1, "Course name is required").max(200),

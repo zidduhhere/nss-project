@@ -48,6 +48,7 @@ import { Separator } from "@/components/shadcn/separator";
 import { useAdminSubmissions } from "@/hooks/useAdminSubmissions";
 import type { AdminSubmission } from "@/services/adminService";
 import SuccessModal from "@/components/common/SuccessModal";
+import { storageService } from "@/services/storageService";
 
 const AdminSubmissions = () => {
   const {
@@ -332,7 +333,7 @@ const AdminSubmissions = () => {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => window.open(submission.certificate_url!, "_blank")}
+                                onClick={() => storageService.openCertificate(submission.submission_type, submission.certificate_url)}
                                 title="Download certificate"
                               >
                                 <Download className="h-4 w-4" />
@@ -454,7 +455,7 @@ const AdminSubmissions = () => {
                   <Button
                     variant="outline"
                     className="w-full"
-                    onClick={() => window.open(selectedSubmission.certificate_url!, "_blank")}
+                    onClick={() => storageService.openCertificate(selectedSubmission.submission_type, selectedSubmission.certificate_url)}
                   >
                     <ExternalLink className="h-4 w-4 mr-2" />
                     {selectedSubmission.submission_type === "Tree Tagging"

@@ -6,6 +6,7 @@ import {
   buildPaginatedResult,
   PaginatedResult,
 } from "@/services/pagination";
+import { sanitizeFilter } from "@/services/validationSchemas";
 
 export type ActivityType =
   | "camp"
@@ -148,7 +149,7 @@ export const activitiesService = {
     if (filters.approval_status && filters.approval_status !== "all") query = query.eq("approval_status", filters.approval_status);
     if (filters.start_date) query = query.gte("start_date", filters.start_date);
     if (filters.end_date) query = query.lte("start_date", filters.end_date);
-    if (filters.search) query = query.ilike("title", `%${filters.search}%`);
+    if (filters.search) query = query.ilike("title", `%${sanitizeFilter(filters.search)}%`);
 
     const { data, error, count } = await query
       .order("created_at", { ascending: false })

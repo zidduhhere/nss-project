@@ -1,7 +1,7 @@
 import supabase from "@/services/supabase";
 import { UnitProfile, UnitProfileWithCollege, UnitProfileUpdate, UnitStats } from "@/types/UnitProfile";
 import { ServiceError, handleSupabaseError } from "@/services/errors";
-import { courseSchema } from "@/services/validationSchemas";
+import { courseSchema, sanitizeFilter } from "@/services/validationSchemas";
 
 export interface CollegeStudent {
   id: string;
@@ -215,7 +215,7 @@ export const unitProfileService = {
       .order("created_at", { ascending: false });
 
     if (search) {
-      const s = search.replace(/'/g, "''");
+      const s = sanitizeFilter(search);
       query = query.or(`full_name.ilike.%${s}%,ktu_id.ilike.%${s}%,email.ilike.%${s}%`);
     }
 

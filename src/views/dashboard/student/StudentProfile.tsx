@@ -32,6 +32,7 @@ import { generalService } from '@/services/generalService';
 import ErrorPop from '@/components/common/ErrorPop';
 import SuccessModal from '@/components/common/SuccessModal';
 import { Badge } from '@/components/shadcn/badge';
+import { SignedImage } from '@/components/common/SignedImage';
 
 const statusConfig: Record<string, { label: string; className: string }> = {
     certified: { label: 'Certified', className: 'bg-blue-100 text-blue-800' },
@@ -240,8 +241,9 @@ const StudentProfileComponent = () => {
                             <div className="flex items-center gap-4">
                                 <div className="relative">
                                     {displayProfile.profileImage ? (
-                                        <img
-                                            src={displayProfile.profileImage}
+                                        <SignedImage
+                                            bucket="volunteer-photos"
+                                            path={displayProfile.profileImage}
                                             alt="Profile"
                                             className="size-20 rounded-full border-4 border-white/30 object-cover"
                                         />

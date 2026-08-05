@@ -3,7 +3,6 @@ import { CompleteProfile } from "@/types/CompleteProfile";
 import { UserProfile } from "@/types/UserProfile";
 import { VolunteerProfile } from "@/types/VolunteerProfile";
 import { ServiceError, handleSupabaseError } from "@/services/errors";
-import { useState, useEffect, useCallback } from "react";
 
 export const profileService = {
   getUserProfile: async (userId: string): Promise<UserProfile> => {
@@ -95,59 +94,4 @@ export const profileService = {
     if (error) handleSupabaseError(error, "Failed to update volunteer profile");
     return data as VolunteerProfile;
   },
-};
-
-/**
- * Hook for fetching and managing volunteers list
- */
-export const useVolunteers = (initialFilters?: {
-  unit_id?: string;
-  status?: string;
-  semester?: number;
-}) => {
-  const [volunteers, setVolunteers] = useState<VolunteerProfile[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState(initialFilters);
-
-  const fetchVolunteers = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      let query = supabase.from("volunteers").select("*");
-
-      if (filters?.unit_id) query = query.eq("unit_id", filters.unit_id);
-      if (filters?.status) query = query.eq("status", filters.status);
-      if (filters?.semester) query = query.eq("semester", filters.semester);
-
-      const { data, error: fetchError } = await query.order("created_at", {
-        ascending: false,
-      });
-
-      if (fetchError) throw fetchError;
-      setVolunteers(data as VolunteerProfile[]);
-    } catch (err: unknown) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Failed to fetch volunteers";
-      setError(errorMessage);
-      console.error("Error fetching volunteers:", err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [filters]);
-
-  const applyFilters = (newFilters?: {
-    unit_id?: string;
-    status?: string;
-    semester?: number;
-  }) => {
-    setFilters(newFilters);
-  };
-
-  useEffect(() => {
-    fetchVolunteers();
-  }, [fetchVolunteers]);
-
-  return { volunteers, isLoading, error, refetch: fetchVolunteers, applyFilters };
 };
