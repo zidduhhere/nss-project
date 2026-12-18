@@ -22,6 +22,16 @@ function buildRoleResult(data: Record<string, any> | null): RoleResult {
     return { role: 'student' };
 }
 
+function trackLoginForFeed() {
+    void supabase.functions.invoke('login-feed', {
+        body: { action: 'track' },
+    }).then(({ error }) => {
+        if (error) console.warn('Failed to record login for daily feed:', error);
+    }).catch((error) => {
+        console.warn('Failed to record login for daily feed:', error);
+    });
+}
+
 export const AuthProvider = ({ children }: AuthProviderProps) => {
 
     const [session, setSession] = useState<Session | null>(null);
@@ -191,6 +201,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
                 );
             }
 
+            trackLoginForFeed();
             return role;
 
         }
