@@ -121,6 +121,7 @@ coverage
 
 #supabase migration
 supabase/migrations/*
+!supabase/migrations/20261218000000_login_feed.sql
 
 
 #backend
